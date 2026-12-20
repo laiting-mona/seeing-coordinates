@@ -59,7 +59,9 @@ export class QueryEngine {
     return {
       from: this.display(source), to: this.display(target), kind: get("kind"), claim: get("claim"),
       evidence: (d.evidence as string) || "", source: get("source_ref"), tier: get("source_tier"),
-      confidence: get("confidence"), status: get("status"), role: get("role"), year: get("year"),
+      confidence: get("confidence"), status: get("status"),
+      evidence_state: get("evidence_state"), evidence_checked: get("evidence_checked"),
+      support_holds: get("support_holds"), support_n: get("support_n"), role: get("role"), year: get("year"),
       url: get("evidence_url"), quote: get("quote"), verified_on: get("verified_on"),
     };
   }

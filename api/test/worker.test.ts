@@ -1,6 +1,6 @@
 // Tests for the Cloudflare Worker: routing, the usage log (validation, origin, limits, purge) and /api/answer.
 // D1 is stood in for by node:sqlite with the real migration file; static assets by a small fetch function.
-// Last edited: 2026-11-18: first version (log cases ported from the 2026-11-15 worker.test.mjs).
+// Last edited: 2026-11-27: /api/parse with a stand-in for the Workers AI binding. 2026-11-18: first version (log cases ported from the 2026-11-15 worker.test.mjs).
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { cleanEvent, type D1Like } from "../src/log/usageLog.js";
-import worker, { type Env } from "../src/worker.js";
+import worker, { __resetRuntimeForTests, type Env } from "../src/worker.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const API = resolve(HERE, "../..");
@@ -99,6 +99,29 @@ test("/api/answer answers from the snapshot; /api/health reports a missing data 
   const health = await (await worker.fetch(new Request(`${SELF}/api/health`), env)).json() as { ok: boolean; data: unknown };
   assert.equal(health.ok, true);
   assert.equal(health.data, null);
+});
+
+test("/api/parse: rules by default; with the AI binding a model reply is validated, cached and budgeted", async () => {
+  const q = encodeURIComponent("絕定性順間");
+  const plain = await (await worker.fetch(new Request(`${SELF}/api/parse?q=${q}`), await makeEnv())).json() as { method: string; assist: string };
+  assert.deepEqual([plain.method, plain.assist], ["rules", "off"]);
+  let calls = 0;
+  const AI = { run: async (_model: string, input: any) => { calls++; assert.equal(input.temperature, 0);
+    return { response: { ids: ["decisive_moment", "made_up_node"], excluded: [], intent: "provenance" } }; } };
+  const DB = await d1Shim(readFileSync(resolve(API, "migrations/0001_usage_log.sql"), "utf-8") + readFileSync(resolve(API, "migrations/0002_parse_cache.sql"), "utf-8"));
+  const env = { ...(await makeEnv()), DB, AI, ASSIST: "fallback", ASSIST_DAILY_LIMIT: "1" };
+  __resetRuntimeForTests();
+  const first = await (await worker.fetch(new Request(`${SELF}/api/parse?q=${q}`), env)).json() as { method: string; source: string; ids: string[]; intent: string };
+  assert.deepEqual([first.method, first.source, first.ids, first.intent], ["assist", "assist", ["decisive_moment"], "provenance"]);
+  const again = await (await worker.fetch(new Request(`${SELF}/api/parse?q=${q}`), env)).json() as { source: string };
+  assert.deepEqual([again.source, calls], ["cache", 1]);
+  const answered = await (await worker.fetch(new Request(`${SELF}/api/answer?q=${q}`), env)).json() as { text: string; parse: { source: string } };
+  assert.equal(answered.parse.source, "cache");
+  assert.match(answered.text, /決定性瞬間/);
+  const overBudget = await (await worker.fetch(new Request(`${SELF}/api/parse?q=${encodeURIComponent("絕定性順間是什麼")}`), env)).json() as { method: string };
+  assert.deepEqual([overBudget.method, calls], ["rules", 1]);                              // the daily limit of 1 is used up
+  assert.equal(Number(DB.raw.prepare("SELECT COUNT(*) AS n FROM parse_cache").get().n), 1);
+  __resetRuntimeForTests();
 });
 
 test("/api/health counts rows when the D1 data copy is bound", async () => {

@@ -101,7 +101,7 @@ def checklist_rows(pending: list[tuple[int, dict]], label: dict[str, str], sourc
 
 
 def write_markdown(rows: list[list], path: Path = OUTPUT_MD) -> None:
-    lines = ["# 原典查核清單（觀看的座標）", "",
+    lines = ["# 原典查核清單（觀看的坐標）", "",
              f"待查證關係共 **{len(rows)}** 條,依『影響力』排序(兩端節點在正式圖中的連結數總和;會把尚未入圖的節點接進來者加 {BRIDGE_BONUS})。",
              f"其中 **{sum(1 for row in rows if row[-1] == INTERPRETATION_NOTE)}** 條是本專案的詮釋層(備註欄標明),不是待查的事實,依使用者決定留在待查證、不進正式圖。",
              "建議回對應原典補上頁碼級出處後,把『決定』填為 approved / rejected / 重構;",

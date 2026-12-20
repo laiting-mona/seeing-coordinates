@@ -1,0 +1,26 @@
+{
+  "_about": "Vocabulary of the question parser (api/src/parse). graph_build.py embeds this file and data/aliases.csv in build/graph.json under \"lexicon\". A cue written as /.../ is a regular expression; other cues are plain substrings of the folded question (lower case, no whitespace). Last edited: 2026-12-03: comparison cues, material-request cues, generic_english; 路線, 根據 and 這個詞 narrowed. 2026-11-27: first version.",
+  "stop_terms": ["攝影", "攝影理論", "攝影史", "攝影師", "攝影家", "攝影集", "攝影書", "攝影系", "攝影評論", "攝影作品", "理論", "評論", "影像", "照片", "相片", "藝術", "藝術史", "當代藝術", "現代藝術", "視覺文化", "當代", "現代", "歷史", "文化", "社會", "台灣", "臺灣", "日本", "中國", "韓國", "東亞", "亞洲", "西方", "美國", "歐洲", "入門", "經典", "展覽", "美術館", "文章", "論文", "作品", "作者", "概念", "研究", "photography", "photograph", "photographs", "photographer", "photographers", "photo", "photos", "theory", "theories", "history", "image", "images", "modern", "contemporary", "visual culture", "reading", "response", "book", "books", "essay", "essays", "artist", "artists", "museum", "exhibition", "general education", "photography theory", "photography theorist", "theorist", "theorists", "photobook", "photobooks"],
+  "generic_english": ["a", "american", "an", "and", "art", "arts", "asian", "book", "books", "british", "camera", "chinese", "city", "color", "colour", "contemporary", "critic", "criticism", "critics", "culture", "documentary", "essay", "essays", "european", "exhibition", "family", "fashion", "for", "french", "gallery", "german", "group", "history", "image", "images", "in", "japanese", "journal", "korean", "landscape", "life", "light", "magazine", "men", "modern", "museum", "nature", "new", "of", "on", "people", "photo", "photograph", "photographer", "photographers", "photographic", "photographs", "photography", "photos", "picture", "pictures", "portrait", "portraits", "reader", "review", "school", "society", "street", "studies", "study", "taiwanese", "the", "theory", "time", "to", "visual", "war", "women", "work", "works", "world"],
+  "not_typos": ["維基", "物語", "課本", "社群", "攝影機"],
+  "negation_before": ["不要", "不用", "不想讀", "不想看", "除了", "扣掉", "排除", "不含", "不包括", "先不看", "別推", "跳過"],
+  "negation_after": ["以外", "之外", "除外", "先不要", "不要", "就不用", "不算"],
+  "negation_not": ["要不要", "需不需要", "能不能不要"],
+  "intent_cues": {
+    "curriculum": ["讀書會", "讀書計畫", "課綱", "怎麼排", "如何排", "排一份", "排到", "排課", "每週", "/(閱讀|讀書|學習|自學|入門|進修|書單)(的)?路線|路線圖|(排|規劃|安排|走)(一條|出一條|個|出)?[^,，。?？]{0,6}路線/", "循序", "syllabus", "閱讀順序", "讀的順序", "順序讀", "/(?<!第|下|上|這|那|每|一)([2-9]|[1-9][0-9]|[二三四五六七八九十兩]|十[一二三四五六七八九])(週|周|個禮拜|禮拜|堂課|個月)/", "reading plan", "reading group"],
+    "authority": ["權威", "來源層級", "來源分級", "哪種來源"],
+    "provenance_strong": ["真的嗎", "真的假的", "誰說的", "誰講的", "是誰說", "講的", "說過", "名言", "出自", "誰先提", "誰先用", "先提", "詞源", "誰提出", "誰發明", "查證", "求證", "可不可信", "可信嗎", "引自", "頁碼", "哪一頁", "腦補", "這句話", "誰寫的", "說的嗎", "講的嗎", "寫的嗎", "這句", "/這個詞(?![^,，。?？]{0,8}(指什麼|指的是什麼|是什麼意思|什麼意思|怎麼翻|怎麼念))/", "這個說法", "有這回事", "出處是", "出處在", "出自哪", "哪裡說", "佐證"],
+    "next_reading": ["讀完", "看完", "讀過", "讀了", "接著讀", "接著看", "接下來", "下一本", "下一篇", "下一步", "之後讀", "還能讀", "然後讀", "承接", "再讀", "讀什麼", "讀啥", "該讀", "推薦", "延伸閱讀", "還有哪些", "還有什麼", "還有誰", "想找", "往下讀", "往後讀", "/文獻(?!探討|回顧|評述)/", "參考", "可引", "引用", "哪些評論", "哪些資料", "哪些研究", "哪些文章", "哪些書", "有資料", "reference", "further reading", "what to read"],
+    "starter": ["入門", "第一本", "/從哪(一|幾)?[本篇]/", "從哪裡開始", "從哪開始", "基本盤", "必讀", "書單", "哪本", "哪一本", "哪幾本", "哪篇", "一本就好", "讀得下去", "好讀", "要買", "/([2-9]|[二三四五六七八九十兩幾])[本篇]/", "給一本", "推一本", "推薦一本", "選一本", "只要一本", "一本書或一篇", "奠基", "正典", "canon", "foundational", "beginner", "reading list", "新手", "初學", "入手", "先讀", "intro", "primer"],
+    "provenance_weak": ["出處", "來源", "依據", "/根據(?!地)/", "可信", "憑什麼", "哪來", "source", "citation", "出典", "可靠"],
+    "lineage": ["系譜", "譜系", "脈絡", "傳承", "師承", "影響", "後繼", "轉折", "演變", "發展", "源頭", "怎麼來", "後來", "承襲", "繼承", "世代", "前輩", "反對", "之後", "延伸", "誰接誰", "來龍去脈", "經由誰", "怎麼接", "後續", "接手", "流派", "質疑", "反駁", "先後"],
+    "comparison": ["差在哪", "差別", "差異", "異同", "有什麼不同", "有何不同", "有什麼不一樣", "不同在哪", "區別", "對比", "對照", "相比", "比起", "拿來比較", "做比較", "做個比較", "比較一下", "/比較[^,，。?？]{1,14}(和|跟|與|及|vs)/", "vs"],
+    "relation": ["對照", "比較", "對比", "關係", "關聯", "連結", "放在一起", "立場", "差別", "差在哪", "差異", "異同", "vs", "有關", "對話", "批判", "分不清", "討論過", "寫過", "並論", "區別", "同一掛", "同一派", "有什麼不同", "有何不同", "有什麼不一樣", "不同在哪", "相比", "比起", "difference", "relationship"]
+  },
+  "starter_path": [
+    {"week": "第1週", "node": "ways_of_seeing", "label": "伯格《觀看的方式》", "why": "建立『觀看受意識形態形塑』的問題意識"},
+    {"week": "第2週", "node": "on_photography", "label": "桑塔格《論攝影》", "why": "採集與觀看倫理"},
+    {"week": "第3週", "node": "camera_lucida", "label": "巴特《明室》", "why": "刺點/此曾在的現象學;行有餘力接蕭爾《照片的本質》"}
+  ],
+  "cue_ignore": ["要有出處", "要有來源", "要有依據", "附上出處", "附出處", "並附出處", "附上來源", "附來源", "有出處的", "有來源的", "要附出處"]
+}

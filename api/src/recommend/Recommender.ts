@@ -1,5 +1,5 @@
 // Next readings along the knowledge frontier (port of recommend.py; no model training).
-// Last edited: 2026-11-17: first version. Score = confidence × tier weight × (0.5 + centrality) × context weight.
+// Last edited: 2026-11-27: recommend() can leave nodes out (不要班雅明). 2026-11-17: first version. Score = confidence × tier weight × (0.5 + centrality) × context weight.
 
 import type { EdgeData } from "../domain/types.js";
 import { KIND_VERB_ZH, ROLE_VERB_ZH, TIER_BASE } from "../domain/vocab.js";
@@ -25,10 +25,11 @@ type Candidate = [number, string, EdgeData, "out" | "in"];
 export class Recommender {
   constructor(private readonly graph: KnowledgeGraph, private readonly membershipWeight = MEMBERSHIP_WEIGHT) {}
 
-  recommend(readIds: string[], topN = 5): Recommendation[] {
+  /** The best `topN` unread neighbours of what was read; nodes in `leaveOut` are never recommended. */
+  recommend(readIds: string[], topN = 5, leaveOut: string[] = []): Recommendation[] {
     const read = new Set(readIds);
     const seeds = new Set([...read, ...this.authorsOfReadWorks(read)]);
-    const candidates = this.scoreCandidates(seeds, seeds);
+    const candidates = this.scoreCandidates(seeds, new Set([...seeds, ...leaveOut]));
     const ranked = [...candidates.entries()].sort((a, b) => (b[1][0] - a[1][0]) || cmpCodePoint(a[0], b[0])).slice(0, topN);
     return ranked.map(([target, [score, seed, edge, dir]]) => this.format(target, score, seed, edge, dir));
   }

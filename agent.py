@@ -85,7 +85,7 @@ def run_replay(root: Path = ROOT) -> None:
     relations = data_io.load_relation_dicts(root)
     by_source = group_relations_by_source(relations)
     node_total = len(all_node_ids(name, relations))
-    print(RULE + "\n觀看的座標 · Agent v1　[replay 模式 · 零 LLM 成本]\n" + RULE)
+    print(RULE + "\n觀看的坐標 · Agent v1　[replay 模式 · 零 LLM 成本]\n" + RULE)
     covered, previous_targets = set(), set()
     total_in_graph = total_review = 0
     for index, seed in enumerate(PLAN, 1):

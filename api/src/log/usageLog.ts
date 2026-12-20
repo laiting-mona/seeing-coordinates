@@ -77,7 +77,7 @@ async function clientKey(request: Request, env: LogEnv, day: string): Promise<st
 }
 
 /** Add one to a daily counter and return the new count. */
-async function bump(db: D1Like, key: string, day: string): Promise<number> {
+export async function bump(db: D1Like, key: string, day: string): Promise<number> {
   const sql = "INSERT INTO rate (k, day, n) VALUES (?, ?, 1) ON CONFLICT(k, day) DO UPDATE SET n = n + 1 RETURNING n";
   return Number(await db.prepare(sql).bind(key, day).first("n"));
 }

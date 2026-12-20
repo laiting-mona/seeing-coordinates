@@ -1,6 +1,7 @@
 """Shared file I/O for the curated dataset (entities, sources, relations).
 
-Last edited: 2026-11-17: infer_role reads person → group as member. 2026-11-09: GRAPH_WITH_REVIEW_JSON; load_graph_json(with_review=) so --with-review never
+Last edited: 2026-11-27: load_query_lexicon() (parser vocabulary and alias table, embedded in graph.json).
+2026-11-17: infer_role reads person → group as member. 2026-11-09: GRAPH_WITH_REVIEW_JSON; load_graph_json(with_review=) so --with-review never
 overwrites the formal graph.json. 2026-11-02 (second pass): parse_evidence() splits the accumulated evidence text
 into the fields an agent needs (latest verification URL, verbatim quote, verification date,
 number of check rounds). The stored field stays as the audit trail; the parsed fields are
@@ -28,6 +29,9 @@ ENTITIES_CSV = "data/seed_entities.csv"
 SOURCES_CSV = "data/sources.csv"
 RELATIONS_JSONL = "data/raw_relations.jsonl"
 GRAPH_JSON = "build/graph.json"
+QUERY_LEXICON_JSON = "data/query_lexicon.json"
+ALIASES_CSV = "data/aliases.csv"
+WORD_GUARDS_JSON = "data/word_guards.json"
 GRAPH_WITH_REVIEW_JSON = "build/graph_with_review.json"   # formal graph plus review edges, for inspection only
 
 IN_GRAPH_STATUSES = ("auto", "approved")   # statuses that enter the formal graph
@@ -61,6 +65,20 @@ def write_relation_dicts(relations: list[dict], root: Path = DEFAULT_ROOT) -> No
     with open(root / RELATIONS_JSONL, "w", encoding="utf-8", newline="\n") as f:
         for relation in relations:
             f.write(json.dumps(relation, ensure_ascii=False) + "\n")
+
+
+def load_query_lexicon(root: Path = DEFAULT_ROOT) -> dict:
+    """Parser vocabulary (cues, stop terms, starter path), the curated aliases as [alias, node id, kind] rows, and
+    the generated word guards (tools/build_word_guards.py)."""
+    lexicon = json.loads((root / QUERY_LEXICON_JSON).read_text(encoding="utf-8"))
+    lexicon.pop("_about", None)
+    lexicon.pop("not_typos", None)                 # folded into the generated guards
+    with open(root / ALIASES_CSV, encoding="utf-8", newline="") as fh:
+        lexicon["aliases"] = [[row["alias"], row["node_id"], row["kind"]] for row in csv.DictReader(fh)]
+    guards = json.loads((root / WORD_GUARDS_JSON).read_text(encoding="utf-8"))
+    guards.pop("_about", None)
+    lexicon["guards"] = guards
+    return lexicon
 
 
 def load_graph_json(root: Path = DEFAULT_ROOT, with_review: bool = False) -> dict:

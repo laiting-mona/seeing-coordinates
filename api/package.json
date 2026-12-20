@@ -12,7 +12,8 @@
     "parity": "node dist/src/eval/parity.js",
     "site": "python ../tools/build_cloudflare.py && esbuild src/browser.ts --bundle --format=iife --target=es2020 --minify --legal-comments=none --outfile=public/engine.js",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "deploy:site": "npm run site && wrangler deploy --config wrangler.local.toml"
   },
   "devDependencies": {
     "@types/node": "22.10.2",

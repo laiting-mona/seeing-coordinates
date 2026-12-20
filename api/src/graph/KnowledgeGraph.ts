@@ -1,17 +1,21 @@
 // Directed multigraph over the formal relations, with networkx's iteration order (insertion order everywhere),
 // so handlers that take "the first N edges" pick the same edges as the Python version.
-// Last edited: 2026-11-17: first version.
+// Last edited: 2026-11-27: keeps the snapshot's parser lexicon. 2026-11-17: first version.
 
 import type { EdgeData, EdgeTriple, GraphNode, NodeLinkJson } from "../domain/types.js";
+import { EMPTY_LEXICON, type LexiconJson } from "../parse/Lexicon.js";
 
 export class KnowledgeGraph {
   private readonly nodeMap = new Map<string, GraphNode>();
   private readonly succ = new Map<string, Map<string, EdgeData[]>>();
   private readonly pred = new Map<string, Map<string, EdgeData[]>>();
+  /** Parser vocabulary from the snapshot; empty when the snapshot has none. */
+  lexicon: LexiconJson = EMPTY_LEXICON;
 
   /** Build from networkx node-link JSON: nodes in list order, then links in list order. */
   static fromNodeLink(json: NodeLinkJson): KnowledgeGraph {
     const g = new KnowledgeGraph();
+    if (json.lexicon) g.lexicon = { ...EMPTY_LEXICON, ...json.lexicon };
     for (const node of json.nodes) g.addNode(node.id, node);
     for (const link of json.links) {
       const { source, target, key: _key, ...data } = link;

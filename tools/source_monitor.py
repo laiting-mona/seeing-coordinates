@@ -1,20 +1,32 @@
 """Source monitor: re-checks every verification URL the formal graph rests on.
 
-Last edited: 2026-11-17: non-ASCII URL paths are percent-encoded before the request (5 pages were reported unreachable with UnicodeEncodeError); quotes stitched with ... or / count as found when every passage is on the page; gzip bodies decompressed; bot-check pages with status 200 reported as blocked. 2026-11-16: first version (same day: tls_error state, report wording, CJK quotes matched across stripped tags; Hangul counted as CJK; charset read from the meta tag when the header has none). For each URL cited by a formal (auto / approved) relation it
+Last edited: 2026-12-03: --snapshot, --report and --changes-json are implemented (the monthly workflow keeps its
+snapshot under data/monitor/ and writes one dated report per run); differences are built as records first
+(change_rows) and rendered from them, and a quote that reappears is reported too. 2026-11-27: inline tags (a, em, span ...) are removed without leaving a space, and a quote may drop the
+sentence's closing punctuation (both found by re-reading 592 quotes reported missing or partial: 207 were on the page);
+full-width and half-width characters compare equal (NFKC).
+2026-11-17: non-ASCII URL paths are percent-encoded before the request (5 pages were reported unreachable with UnicodeEncodeError); quotes stitched with ... or / count as found when every passage is on the page; gzip bodies decompressed; bot-check pages with status 200 reported as blocked. 2026-11-16: first version (same day: tls_error state, report wording, CJK quotes matched across stripped tags; Hangul counted as CJK; charset read from the meta tag when the header has none). For each URL cited by a formal (auto / approved) relation it
 records whether the page still answers, where it redirects to, a hash of its text, and whether each
 relation's verbatim quote is still on the page. A second run compares with the previous snapshot and
 lists what changed (newly unreachable pages, quotes that disappeared, text that changed).
 
 The monitor never edits data/. It only reports; moving a relation back to review stays a human decision.
 
-Outputs (build/ is not version-controlled):
-  build/monitor/source_status.jsonl   one row per URL, the latest snapshot
-  build/monitor/report.md             summary, items needing attention, changes since the last run
+Outputs (build/ is not version-controlled; the paths can be changed):
+  build/monitor/source_status.jsonl   one row per URL, the latest snapshot              (--snapshot)
+  build/monitor/report.md             summary, items needing attention, changes since   (--report)
+                                      the last run
+  --changes-json PATH                 the same differences as data, for a workflow to read
+
+The monthly run (.github/workflows/source-monitor.yml) keeps its snapshot in data/monitor/source_status.jsonl and
+writes docs/monitor/YYYY-MM.md, so each month is compared with the month before from the same kind of machine.
 
 Usage:
   python tools/source_monitor.py                      # all URLs, 1 s between requests to the same host
   python tools/source_monitor.py --sample 50 --seed 7 # a reproducible random sample
   python tools/source_monitor.py --host moma.org      # one host only
+  python tools/source_monitor.py --snapshot data/monitor/source_status.jsonl --report docs/monitor/2026-12.md \
+         --changes-json build/monitor/changes.json    # what the monthly workflow runs
 Exit code is 0 even when problems are found; read the report.
 """
 import argparse
@@ -25,6 +37,7 @@ import html
 import json
 import random
 import re
+import unicodedata
 import sys
 import time
 import urllib.error
@@ -43,6 +56,8 @@ CHALLENGE = re.compile(r"confirm you are a real human|Just a moment\.\.\.|Enable
 MAX_BYTES = 3_000_000
 TEXT_TYPES = ("text/html", "application/xhtml", "text/plain")
 TAG = re.compile(r"<[^>]+>")
+INLINE_TAG = re.compile(r"</?(?:a|em|strong|b|i|span|sup|sub|u|mark|small|cite|q|abbr|font|code|time|wbr)\b[^>]*>", re.IGNORECASE)
+EDGE_PUNCT = " .,;:!?。，；：！？…\"'()[]「」『』"
 DROP_BLOCK = re.compile(r"<(script|style|noscript)\b.*?</\1>", re.IGNORECASE | re.DOTALL)
 PUNCT_MAP = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-",
                            " ": " ", "　": " "})
@@ -54,14 +69,17 @@ META_CHARSET = re.compile(rb"<meta[^>]+charset=[\"']?([A-Za-z0-9_\-]+)", re.IGNO
 
 
 def normalise(text: str) -> str:
-    """Lower-case text with entities decoded, typographic punctuation folded and whitespace collapsed."""
-    text = html.unescape(text or "").translate(PUNCT_MAP)
+    """Lower-case text with entities decoded, width variants and typographic punctuation folded, whitespace collapsed.
+    NFKC makes full-width and half-width forms equal (（ and (, ： and :), so a quote typed in one width is found
+    on a page written in the other."""
+    text = unicodedata.normalize("NFKC", html.unescape(text or "")).translate(PUNCT_MAP)
     return re.sub(r"\s+", " ", text).strip().casefold()
 
 
 def page_text(body: str) -> str:
-    """Visible text of an HTML document, normalised."""
-    return normalise(TAG.sub(" ", DROP_BLOCK.sub(" ", body)))
+    """Visible text of an HTML document, normalised. Inline tags vanish without a space (programs is one word
+    in <em>program</em>s); every other tag ends a word."""
+    return normalise(TAG.sub(" ", INLINE_TAG.sub("", DROP_BLOCK.sub(" ", body))))
 
 
 def shingles(text: str) -> list[str]:
@@ -97,8 +115,8 @@ def quote_state(quote: str | None, text: str | None) -> str:
     wanted = normalise(quote)
     if not wanted:
         return "unchecked"
-    if wanted in text:
-        return "found"
+    if wanted in text or wanted.strip(EDGE_PUNCT) in text:
+        return "found"            # the excerpt may leave out the sentence's opening or closing punctuation
     if CJK.search(wanted) and wanted.replace(" ", "") in text.replace(" ", ""):
         return "found"            # CJK text: spaces left by stripped tags (links, emphasis) are not part of the sentence
     if all_fragments_found(quote, text):
@@ -243,23 +261,59 @@ def merge_snapshot(previous: dict[str, dict], rows: list[dict]) -> list[dict]:
     return [merged[url] for url in sorted(merged)]
 
 
-def changes(previous: dict[str, dict], rows: list[dict]) -> list[str]:
-    """Human-readable differences between this run and the previous snapshot."""
+LOST = ("partial", "missing")
+
+
+def change_rows(previous: dict[str, dict], rows: list[dict]) -> list[dict]:
+    """Differences between this run and the previous snapshot, one record each:
+    page_state (before, after), text_changed, quote_lost (found before, partial or missing now),
+    quote_back (partial or missing before, found now), new_url (not in the previous snapshot)."""
     out = []
     for row in rows:
         old = previous.get(row["url"])
         if not old:
+            if previous:
+                out.append({"type": "new_url", "url": row["url"], "after": row["state"]})
             continue
         if old["state"] != row["state"]:
-            out.append(f"頁面狀態 {old['state']} → {row['state']}：{row['url']}")
+            out.append({"type": "page_state", "url": row["url"], "before": old["state"], "after": row["state"]})
         elif old.get("text_sha256") and row.get("text_sha256") and old["text_sha256"] != row["text_sha256"]:
-            out.append(f"頁面文字有變動：{row['url']}")
+            out.append({"type": "text_changed", "url": row["url"]})
         old_quotes = {q["relation"]: q["state"] for q in old.get("quotes", [])}
         for quote in row["quotes"]:
             before = old_quotes.get(quote["relation"])
-            if before == "found" and quote["state"] in ("partial", "missing"):
-                out.append(f"引句由 found 變為 {quote['state']}：{quote['relation']}（{row['url']}）")
+            if before == "found" and quote["state"] in LOST:
+                out.append({"type": "quote_lost", "url": row["url"], "relation": quote["relation"], "before": before, "after": quote["state"]})
+            elif before in LOST and quote["state"] == "found":
+                out.append({"type": "quote_back", "url": row["url"], "relation": quote["relation"], "before": before, "after": "found"})
     return out
+
+
+def change_line(change: dict) -> str:
+    """One difference as a sentence for the report."""
+    kind, url = change["type"], change["url"]
+    if kind == "page_state":
+        return f"頁面狀態 {change['before']} → {change['after']}：{url}"
+    if kind == "text_changed":
+        return f"頁面文字有變動：{url}"
+    if kind == "new_url":
+        return f"新增的查證網址（{change['after']}）：{url}"
+    return f"引句由 {change['before']} 變為 {change['after']}：{change['relation']}（{url}）"
+
+
+def changes(previous: dict[str, dict], rows: list[dict]) -> list[str]:
+    """Human-readable differences between this run and the previous snapshot."""
+    return [change_line(change) for change in change_rows(previous, rows)]
+
+
+def changes_payload(previous: dict[str, dict], rows: list[dict], total_urls: int) -> dict:
+    """What --changes-json writes: the run's counts and its differences, for a workflow to read."""
+    pages, quotes = tally(rows)
+    diff = change_rows(previous, rows)
+    return {"checked_at": rows[0]["checked_at"] if rows else None, "urls_checked": len(rows), "urls_cited": total_urls,
+            "first_run": not previous, "pages": pages, "quotes": quotes, "attention": len(attention(rows)),
+            "change_counts": {kind: sum(1 for c in diff if c["type"] == kind) for kind in sorted({c["type"] for c in diff})},
+            "changes": diff}
 
 
 def attention(rows: list[dict]) -> list[str]:
@@ -313,22 +367,29 @@ def main() -> None:
     parser.add_argument("--host", help="only URLs whose host contains this text")
     parser.add_argument("--delay", type=float, default=1.0, help="seconds between requests to the same host")
     parser.add_argument("--timeout", type=float, default=20.0)
+    parser.add_argument("--snapshot", default=STATUS_JSONL, help="snapshot to compare with and to update")
+    parser.add_argument("--report", default=REPORT_MD, help="where to write the Markdown report")
+    parser.add_argument("--changes-json", help="also write the differences as JSON to this path")
     args = parser.parse_args()
 
     by_url = cited_urls(data_io.load_relation_dicts(ROOT))
     urls = select_urls(sorted(by_url), args.host, args.sample, args.seed)
     print(f"正式關係引用 {len(by_url)} 個網址，本次檢查 {len(urls)} 個")
-    snapshot_path = ROOT / STATUS_JSONL
+    snapshot_path, report_path = ROOT / args.snapshot, ROOT / args.report
     previous = load_snapshot(snapshot_path)
     rows = run(by_url, urls, args.delay, args.timeout)
     snapshot_path.parent.mkdir(parents=True, exist_ok=True)
     data_io.write_text_lf(snapshot_path, "".join(json.dumps(row, ensure_ascii=False) + "\n"
                                                   for row in merge_snapshot(previous, rows)))
-    data_io.write_text_lf(ROOT / REPORT_MD, render_report(rows, len(by_url), changes(previous, rows), not previous))
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    data_io.write_text_lf(report_path, render_report(rows, len(by_url), changes(previous, rows), not previous))
+    if args.changes_json:
+        (ROOT / args.changes_json).parent.mkdir(parents=True, exist_ok=True)
+        data_io.write_text_lf(ROOT / args.changes_json, json.dumps(changes_payload(previous, rows, len(by_url)), ensure_ascii=False, indent=1) + "\n")
     pages, quotes = tally(rows)
     print("頁面：", pages)
     print("引句：", quotes)
-    print(f"需要人工確認 {len(attention(rows))} 項；報告：{REPORT_MD}")
+    print(f"需要人工確認 {len(attention(rows))} 項；報告：{args.report}")
 
 
 if __name__ == "__main__":

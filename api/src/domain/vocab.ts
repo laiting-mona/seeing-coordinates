@@ -1,5 +1,5 @@
 // Controlled vocabulary shared by every module: node types, relation kinds, roles, tiers and their labels.
-// Last edited: 2026-11-17: first version, ported from schema.py and authority.py (values must stay identical).
+// Last edited: 2026-12-03: evidence state labels (schema.EVIDENCE_STATE_ZH). 2026-11-17: first version, ported from schema.py and authority.py (values must stay identical).
 
 export type NodeType = "person" | "work" | "concept" | "event" | "institution" | "group";
 export type Kind =
@@ -21,6 +21,12 @@ export const ROLE_VERB_ZH: Record<string, string> = {
   author: "作者是", contributor: "收錄於", movement: "屬於流派", member: "成員於",
   award: "獲獎", participant: "參與", part_of: "隸屬於",
 };
+
+/** How an edge's quote stood at its last check (schema.EVIDENCE_STATE_ZH). */
+export const EVIDENCE_STATE_ZH: Record<string, string> = {
+  verified: "引句已核對", near: "引句大致相符", unread: "來源頁待重讀", book: "依書本身",
+};
+export const UNCALIBRATED_ZH = "未校準";
 
 /** Source tier weights, highest first (authority.TIER_BASE). Insertion order is the display order. */
 export const TIER_BASE: Record<string, number> = {

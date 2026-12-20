@@ -1,5 +1,9 @@
 // Shapes of the graph snapshot (build/graph.json, networkx node-link format) and of handler results.
-// Last edited: 2026-11-17: first version.
+// Last edited: 2026-12-03: edges carry their evidence state and the blind-test counts behind the confidence.
+// 2026-11-27: the snapshot may carry the parser lexicon; an answer may carry its parse. 2026-11-17: first version.
+
+import type { LexiconJson } from "../parse/Lexicon.js";
+import type { Parse } from "../parse/QuestionParser.js";
 
 export interface GraphNode {
   id: string;
@@ -21,6 +25,12 @@ export interface EdgeData {
   source_ref?: string | null;
   source_tier?: string | null;
   confidence?: number | null;
+  /** The tier constant the measured confidence replaced (graph_build.attach_calibration). */
+  tier_weight?: number | null;
+  evidence_state?: string | null;
+  evidence_checked?: string | null;
+  support_holds?: number | null;
+  support_n?: number | null;
   status?: string | null;
   role?: string | null;
   year?: number | null;
@@ -35,6 +45,8 @@ export interface NodeLinkJson {
   multigraph: boolean;
   nodes: GraphNode[];
   links: Array<EdgeData & { source: string; target: string; key?: number }>;
+  /** Parser vocabulary and aliases (graph_build.py embeds data/query_lexicon.json and data/aliases.csv). */
+  lexicon?: LexiconJson;
 }
 
 /** (source, target, data) triple, the shape networkx yields for edges(data=True). */
@@ -51,6 +63,10 @@ export interface EdgeRecord {
   tier: string | null;
   confidence: number | null;
   status: string | null;
+  evidence_state: string | null;
+  evidence_checked: string | null;
+  support_holds: number | null;
+  support_n: number | null;
   role: string | null;
   year: number | null;
   url: string | null;
@@ -65,4 +81,6 @@ export interface Answer {
   ids: string[];
   result: HandlerResult;
   text: string;
+  /** Present when the v2 parser produced the answer. */
+  parse?: Parse;
 }

@@ -1,6 +1,7 @@
 """Render build/graph.json into a single-file interactive viewer (build/viewer.html).
 
-Last edited: 2026-11-17: colour, legend and search hint for the new group type. 2026-11-09: page title and header carry the agent's formal name; --with-review reads
+Last edited: 2026-12-03: edge cards show the evidence state beside the measured confidence. 2026-11-27: vis-network is embedded from vendor/ instead of loaded from cdnjs, so the map opens
+offline; the name is 觀看的坐標. 2026-11-17: colour, legend and search hint for the new group type. 2026-11-09: page title and header carry the agent's formal name; --with-review reads
 build/graph_with_review.json and writes build/viewer_with_review.html with a header note; when
 vis-network cannot be loaded (offline) the page says so instead of staying black.
 2026-11-02: edge cards show the belongs_to role (作者是 / 收錄於 / 獲獎 ...) instead of
@@ -9,8 +10,8 @@ the bare verb 屬於, and the relation year when known.
 type filter chips, neighbour focus on click, clickable verification links, layout frozen after
 stabilisation. 2026-10-27: functions + main(); kind labels from schema.KIND_VERB_ZH.
 
-Uses vis-network from cdnjs; data is embedded so the file is portable and can be
-published as an artifact. Edges with status `review` are dashed and labelled 待判斷.
+vis-network (vendor/vis-network-9.1.9.min.js) and the data are embedded, so the file is one portable page that
+needs no network and can be published as an artifact. Edges with status `review` are dashed and labelled 待判斷.
 Theme is intentionally fixed (black background, white text) by the project owner's request.
 Usage: python build_viewer.py [--with-review]
 """
@@ -19,13 +20,14 @@ import sys
 from pathlib import Path
 
 import data_io
-from schema import KIND_VERB_ZH, ROLE_VERB_ZH
+from schema import EVIDENCE_STATE_ZH, KIND_VERB_ZH, ROLE_VERB_ZH
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT_HTML = ROOT / "build/viewer.html"
 OUTPUT_HTML_WITH_REVIEW = ROOT / "build/viewer_with_review.html"
+VIS_JS = ROOT / "vendor/vis-network-9.1.9.min.js"
 
-TEMPLATE = r"""<title>觀看的座標：攝影論述譜系推薦 Agent｜譜系地圖</title>
+TEMPLATE = r"""<title>觀看的坐標：攝影論述譜系推薦 Agent｜譜系地圖</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
   /* Fixed dark theme (user request: black background, white text) */
@@ -98,7 +100,7 @@ TEMPLATE = r"""<title>觀看的座標：攝影論述譜系推薦 Agent｜譜系�
 </style>
 <div id="app">
   <header>
-    <h1>觀看的座標 · 譜系地圖 <small style="font-weight:400;opacity:.7">攝影論述譜系推薦 Agent</small></h1>
+    <h1>觀看的坐標 · 譜系地圖 <small style="font-weight:400;opacity:.7">攝影論述譜系推薦 Agent</small></h1>
     <span class="stats" id="stats"></span>
     <div class="search">
       <input id="q" type="search" placeholder="搜尋人物、著作、概念、團體、機構…" autocomplete="off" aria-label="搜尋節點">
@@ -113,12 +115,13 @@ TEMPLATE = r"""<title>觀看的座標：攝影論述譜系推薦 Agent｜譜系�
     <aside id="panel"></aside>
   </div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.9/dist/vis-network.min.js"></script>
+<script>/*__VIS__*/</script>
 <script>
 const DATA = /*__DATA__*/;
 const REVIEW_NOTE = /*__NOTE__*/;
 const KIND = /*__KIND__*/;
 const ROLE = /*__ROLE__*/;
+const STATE = /*__STATE__*/;
 const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
 const TYPES = {person:"人物", work:"著作", concept:"概念", event:"事件", institution:"機構", group:"團體"};
 const colorOf = t => css("--" + t) || css("--concept");
@@ -131,7 +134,7 @@ const isolated = new Set(DATA.nodes.filter(n => neighbours[n.id].size === 1).map
 let showIsolated = false;   // hidden by default: they only orbit the map and add no path
 document.getElementById("stats").textContent = `${DATA.nodes.length} 節點 · ${DATA.edges.length} 關係` + (REVIEW_NOTE ? ` · ${REVIEW_NOTE}` : "");
 if (typeof vis === "undefined") {
-  document.getElementById("net").innerHTML = '<p style="padding:24px;color:#fff;font-size:14px">無法載入 vis-network(此頁從 cdnjs.cloudflare.com 讀取繪圖程式庫,需要網路)。資料本身已內嵌,連上網路後重新整理即可。</p>';
+  document.getElementById("net").innerHTML = '<p style="padding:24px;color:#fff;font-size:14px">繪圖程式庫 vis-network 沒有載入,請重新產生這個檔案(python build_viewer.py)。</p>';
   throw new Error("vis-network not loaded");
 }
 const FONT = {color:css("--fg"), size:14, face:"'Noto Sans TC', sans-serif", strokeWidth:3, strokeColor:css("--bg")};
@@ -215,7 +218,7 @@ function relCard(e, dir){
   const arrow = dir === "out" ? `<span class="verb">${esc(verb)}</span> → ${esc(nameOf(other))}` : `${esc(nameOf(other))} <span class="verb">${esc(verb)}</span> →`;
   return `<div class="rel"><div class="top"><span class="arrow" data-id="${esc(other)}">${arrow}</span>${badge}</div>`
     + `<div class="claim">${esc(e.claim || "")}</div>`
-    + `<div class="meta">${year}<span>可信度 ${e.conf}</span><span>${esc(e.tier)} 層</span><span>出處 ${esc(e.ref)}</span>${evidenceHtml(e.evidence)}</div></div>`;
+    + `<div class="meta">${year}<span title="同一證據狀態的關係在盲測中成立的比例，取 95% 下限">可信度 ${e.conf}</span><span>${esc(STATE[e.state] || "未校準")}</span><span>${esc(e.tier)} 層</span><span>出處 ${esc(e.ref)}</span>${evidenceHtml(e.evidence)}</div></div>`;
 }
 function showNode(id){
   const n = byId[id]; if(!n) return;
@@ -282,7 +285,7 @@ def to_viewer_edges(graph_json: dict) -> list[dict]:
     return [{"from": e["source"], "to": e["target"], "kind": e.get("kind", ""),
              "claim": e.get("claim", ""), "evidence": e.get("evidence", ""),
              "ref": e.get("source_ref", ""), "tier": e.get("source_tier", ""),
-             "conf": e.get("confidence", 0), "status": e.get("status", ""),
+             "conf": e.get("confidence", 0), "state": e.get("evidence_state"), "status": e.get("status", ""),
              "role": e.get("role"), "year": e.get("year"), "quote": e.get("quote"), "url": e.get("evidence_url")}
             for e in graph_json["links"]]
 
@@ -292,9 +295,11 @@ def render_html(nodes: list[dict], edges: list[dict], review_note: str = "") -> 
     data_json = json.dumps({"nodes": nodes, "edges": edges}, ensure_ascii=False)
     kind_json = json.dumps(KIND_VERB_ZH, ensure_ascii=False)
     role_json = json.dumps(ROLE_VERB_ZH, ensure_ascii=False)
+    state_json = json.dumps(EVIDENCE_STATE_ZH, ensure_ascii=False)
     note_json = json.dumps(review_note, ensure_ascii=False)
+    vis_js = VIS_JS.read_text(encoding="utf-8").replace("</script", "<\\/script")   # the library must not close its own tag
     return (TEMPLATE.replace("/*__DATA__*/", data_json).replace("/*__KIND__*/", kind_json)
-            .replace("/*__ROLE__*/", role_json).replace("/*__NOTE__*/", note_json))
+            .replace("/*__ROLE__*/", role_json).replace("/*__STATE__*/", state_json).replace("/*__NOTE__*/", note_json).replace("/*__VIS__*/", vis_js))
 
 
 def build_viewer(root: Path = ROOT, with_review: bool = False) -> tuple[int, int]:

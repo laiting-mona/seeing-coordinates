@@ -1,0 +1,58 @@
+# Build the static site and publish it to the gh-pages branch (GitHub Pages) after every push to main that touches it.
+# Last edited: 2026-12-20: first version. The Cloudflare copy is deployed from the owner's computer (docs/deploy-cloudflare.md).
+name: publish-site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - "site/**"
+      - "api/src/**"
+      - "api/package*.json"
+      - "tools/build_cloudflare.py"
+      - "*.py"
+      - ".github/workflows/publish-site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-site
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - name: Build the graph and the map
+        run: |
+          pip install -r requirements.txt
+          python graph_build.py
+          python build_viewer.py
+      - name: Build the page files and the browser engine
+        working-directory: api
+        run: |
+          npm ci
+          npm run site
+      - name: Switch the copy to static hosting
+        run: python tools/build_cloudflare.py --static
+      - name: Push api/public to gh-pages
+        working-directory: api/public
+        run: |
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site built from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages

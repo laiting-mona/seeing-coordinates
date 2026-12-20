@@ -1,6 +1,8 @@
 """Build the knowledge graph from data/ and write build/graph.json.
 
-Last edited: 2026-11-09: --with-review writes build/graph_with_review.json instead of overwriting
+Last edited: 2026-12-03: every formal edge carries its measured confidence and evidence state (calibration.py);
+the tier constant it replaces is kept as tier_weight. 2026-11-27: the formal graph.json carries the question parser's lexicon (data/query_lexicon.json,
+data/aliases.csv) under "lexicon", so every engine reads one snapshot. 2026-11-09: --with-review writes build/graph_with_review.json instead of overwriting
 build/graph.json, and its summary line says "formal + review" rather than calling the total formal.
 2026-11-02: every edge in graph.json also carries the parsed evidence fields
 (evidence_url, quote, verified_on, check_rounds; see data_io.parse_evidence) so a consumer
@@ -22,6 +24,7 @@ from pathlib import Path
 import networkx as nx
 
 import data_io
+from calibration import Calibration
 from schema import Entity, Relation
 
 ROOT = Path(__file__).resolve().parent
@@ -73,6 +76,17 @@ def build_graph(entities: dict[str, Entity], all_relations: list[Relation],
     return graph
 
 
+def attach_calibration(graph: nx.MultiDiGraph, root: Path = ROOT) -> None:
+    """Give every formal edge its measured confidence, evidence state and the counts behind them.
+    Without blind-test data (a fixture root) the edges keep the tier constant and carry no evidence state."""
+    calibration = Calibration(root)
+    if not calibration.rows:
+        return
+    for source, target, kind, data in graph.edges(keys=True, data=True):
+        if data["status"] in data_io.IN_GRAPH_STATUSES:
+            data.update(calibration.score(calibration.relations["|".join((source, target, kind))]))
+
+
 def attach_degree_centrality(graph: nx.MultiDiGraph) -> dict[str, float]:
     """Store degree centrality on each node (3 decimals) and return the raw mapping."""
     centrality = nx.degree_centrality(graph)
@@ -86,6 +100,8 @@ def write_graph_json(graph: nx.MultiDiGraph, root: Path = ROOT, include_review: 
     output_path = root / (data_io.GRAPH_WITH_REVIEW_JSON if include_review else data_io.GRAPH_JSON)
     output_path.parent.mkdir(exist_ok=True)
     payload = nx.node_link_data(graph, edges="links")
+    if not include_review:
+        payload["lexicon"] = data_io.load_query_lexicon(root)
     data_io.write_text_lf(output_path, json.dumps(payload, ensure_ascii=False, indent=2))
     return output_path
 
@@ -113,6 +129,7 @@ def build(include_review: bool = False, root: Path = ROOT, verbose: bool = True)
     graph_relations = select_graph_relations(relations, include_review)
     graph = build_graph(entities, relations, graph_relations)
     centrality = attach_degree_centrality(graph)
+    attach_calibration(graph, root)
     write_graph_json(graph, root, include_review)
     if verbose:
         print(summarize(graph, relations, graph_relations, centrality, include_review))

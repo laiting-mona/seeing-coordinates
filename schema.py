@@ -57,6 +57,12 @@ ROLE_VERB_ZH: dict[str, str] = {
     "award": "獲獎", "participant": "參與", "part_of": "隸屬於",
 }
 
+# How an edge's quote stood at its last check (calibration.evidence_state); shown beside the confidence.
+EVIDENCE_STATE_ZH: dict[str, str] = {
+    "verified": "引句已核對", "near": "引句大致相符", "unread": "來源頁待重讀", "book": "依書本身",
+}
+UNCALIBRATED_ZH = "未校準"          # review edges and graphs built without blind-test data
+
 EntityType = Literal["person", "work", "concept", "event", "institution", "group"]
 Status = Literal["auto", "review", "approved", "rejected"]
 

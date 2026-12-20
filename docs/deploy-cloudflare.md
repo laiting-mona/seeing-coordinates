@@ -1,6 +1,6 @@
 # Cloudflare 部署步驟
 
-最後更新：2026-11-18
+最後更新：2026-12-20
 
 部署後會得到一個網址，同時提供：
 
@@ -17,10 +17,9 @@
 |---|---|
 | `public/` | 網站檔案（已建好）：index.html、engine.js（查詢程式）、graph.json（圖譜快照）、data.js、map.html、log.js、config.js |
 | `src/` | Worker 與查詢程式原始碼（TypeScript） |
-| `migrations/0001_usage_log.sql` | 使用紀錄的資料表 |
-| `d1/v2_data.sql` | 知識圖譜資料表與資料（約 2.6 萬列、6 MB） |
+| `migrations/` | `0001_usage_log.sql` 使用紀錄的資料表；`0002_parse_cache.sql` AI 輔助解析的快取表（這項功能預設關閉） |
+| `d1/v2_data.sql` | 知識圖譜資料表與資料（約 2.6 萬列、6.6 MB） |
 | `wrangler.toml` | Worker 設定；兩個 `database_id` 由你貼上 |
-| `test/` | 自動測試（`npm.cmd test`，15 項） |
 
 ## 開始前
 
@@ -63,7 +62,7 @@ npx.cmd wrangler d1 create seeing-coordinates-data
 npx.cmd wrangler d1 migrations apply seeing-coordinates-log --remote
 ```
 
-詢問是否繼續時選 Yes。
+會套用 `migrations` 資料夾裡的兩個檔案；詢問是否繼續時選 Yes。
 
 **5. 匯入知識圖譜資料**（只需執行一次）
 
@@ -159,8 +158,22 @@ npx.cmd esbuild src/browser.ts --bundle --format=iife --target=es2020 --minify -
 
 ## 本機測試
 
+在 repo 的 `api\` 資料夾執行。部署包不含測試檔，因為測試要讀 repo 裡的資料：
+
 ```
+npm.cmd install
 npm.cmd test
 ```
 
-15 項：查詢程式 8 項（與 Python 版的 difflib、networkx 結果比對），Worker 7 項（路由、紀錄驗證與限流、`/api/answer`、`/api/health`）。
+41 項：查詢程式（與 Python 版的 difflib、networkx 結果比對）、問句解析、Worker（路由、紀錄驗證與限流、`/api/answer`、`/api/health`）。
+
+## 上線之後的更新（2026-12-20）
+
+第一次部署完成後，日常更新不必再用部署包，直接從 repo 進行：
+
+1. 把含兩個資料庫 id 的設定存成 `api/wrangler.local.toml`（內容與 `api/wrangler.toml` 相同，只是填入 id；此檔不納版控）
+2. 在 `api/` 執行一次 `npm.cmd install`
+3. 之後每次更新執行 `npm.cmd run deploy:site`，它會先重建網站檔案再部署
+
+GitHub Pages 的版本不需要這些步驟：改動推上 `main` 後由 `.github/workflows/publish-site.yml` 自動發布。
+圖譜資料有變動時，D1 的資料副本要另外更新：`python tools/export_d1.py` 之後重新執行步驟 5 的匯入。

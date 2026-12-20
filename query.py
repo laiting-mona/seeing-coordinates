@@ -1,6 +1,7 @@
 """Query layer: natural-language question → graph lookup → structured result → text.
 
-Last edited: 2026-11-10: answers no longer depend on Python's per-process hash order: fuzzy windows are
+Last edited: 2026-12-03: edge lines and provenance blocks show the evidence state behind the confidence
+(graph_build attaches both; see calibration.py). 2026-11-10: answers no longer depend on Python's per-process hash order: fuzzy windows are
 scanned in sorted order, and the indirect path uses an undirected simple graph built from sorted edges
 (networkx's undirected view merges neighbours through a set). Found by running the eval set 5 times.
 2026-11-09: --test ends with a summary line (intent agreement, unresolved count) and says
@@ -27,7 +28,7 @@ import networkx as nx
 
 import recommend
 from authority import TIER_BASE
-from schema import KIND_VERB_ZH, ROLE_VERB_ZH
+from schema import EVIDENCE_STATE_ZH, KIND_VERB_ZH, ROLE_VERB_ZH, UNCALIBRATED_ZH
 
 ROOT = Path(__file__).resolve().parent
 FUZZY_CUTOFF = 0.8          # 0.75 let 的攝影 match 遲到的攝影; 0.8 keeps genuine typos (桑塔各)
@@ -163,6 +164,8 @@ class QueryEngine:
                 "claim": data.get("claim"), "evidence": data.get("evidence") or "",
                 "source": data.get("source_ref"), "tier": data.get("source_tier"),
                 "confidence": data.get("confidence"), "status": data.get("status"),
+                "evidence_state": data.get("evidence_state"), "evidence_checked": data.get("evidence_checked"),
+                "support_holds": data.get("support_holds"), "support_n": data.get("support_n"),
                 "role": data.get("role"), "year": data.get("year"),
                 "url": data.get("evidence_url"), "quote": data.get("quote"), "verified_on": data.get("verified_on")}
 
@@ -241,11 +244,27 @@ class QueryEngine:
 
 
 # ---------- renderers: structured dict → text ----------
+def evidence_label(edge: dict) -> str:
+    """Short name of the edge's evidence state (引句已核對 ...), or 未校準 when the edge carries none."""
+    return EVIDENCE_STATE_ZH.get(edge.get("evidence_state"), UNCALIBRATED_ZH)
+
+
+def evidence_note(edge: dict) -> str:
+    """The evidence state with what stands behind the confidence: the check date and the blind-test counts,
+    or, for a page nobody could read, that the number is an estimate from the relations that were read."""
+    label = evidence_label(edge)
+    if edge.get("support_n"):
+        return f"{label}({edge['evidence_checked']} 檢查;同狀態關係盲測 {edge['support_n']} 條,{edge['support_holds']} 條成立)"
+    if edge.get("evidence_state"):
+        return f"{label}(可信度依已讀關係的盲測結果推估)"
+    return label
+
+
 def edge_line(edge: dict) -> str:
     tag = "入圖" if is_in_graph(edge["status"]) else "待判斷"
     verb = ROLE_VERB_ZH.get(edge.get("role")) if edge.get("role") else KIND_VERB_ZH.get(edge["kind"], edge["kind"])
     return (f"{edge['from']} {verb} {edge['to']}"
-            f"(可信度 {edge['confidence']}、{edge['tier']}層、出處 {edge['source']}、{tag})")
+            f"(可信度 {edge['confidence']}、{evidence_label(edge)}、{edge['tier']}層、出處 {edge['source']}、{tag})")
 
 
 def render_recommend(r: dict) -> str:
@@ -268,7 +287,7 @@ def render_provenance(r: dict) -> str:
         verb = ROLE_VERB_ZH.get(e.get("role")) if e.get("role") else KIND_VERB_ZH.get(e["kind"], e["kind"])
         blocks.append(f"🔎 查核:{e['from']} {verb} {e['to']}\n  主張:{e['claim']}\n"
                       f"  證據:{e['evidence'] or '(無)'}\n  出處:{e['source']}　來源層:{e['tier']}"
-                      f"　可信度:{e['confidence']}\n  狀態:{tag}")
+                      f"　可信度:{e['confidence']}\n  引句檢查:{evidence_note(e)}\n  狀態:{tag}")
     return "\n".join(blocks)
 
 

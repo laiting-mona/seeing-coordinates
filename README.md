@@ -1,4 +1,4 @@
-# 觀看的座標：攝影論述譜系推薦 Agent
+# 觀看的坐標：攝影論述譜系推薦 Agent
 
 Seeing Coordinates: a source-traced recommender for the genealogy of photography discourse
 
@@ -22,13 +22,39 @@ Seeing Coordinates: a source-traced recommender for the genealogy of photography
 |---|---|---|
 | 節點 | 2048 | 人物 857 · 著作 759 · 館所 152 · 創作團體 24 · 事件 165 · 概念 91 |
 | 關係(全) | 4088 | 每條皆附 claim / evidence / source / confidence |
-| **正式入圖** | **3786** | 自動通過 15 + 上網查證確認 3771(第 13–15 輪逐頁回查與換源後:除 9 條原典自證外皆附可讀的機構、評論或原文網址,不再有只靠聚合站名單或 wiki 頁的關係;第 21 輪起 `source_ref` 一律指向 evidence 最新查證頁) |
-| 待查證 | 271 | 隔離在佇列、不進正式圖:160 條是第 21–26 輪研究者只找到摘要式引句的新關係(多為新聞稿「提及」作品、沒有展品清單,第 22 輪已二查過 63 條、只救回 7 條);13 條是第 26 輪審核或盲測否決(頁面未標示作者、引句截斷、引句談的概念與節點不同);51 條待回原典補頁碼或找到頁面後才採用(其中 40 條已上網查兩次未果);36 條是本專案的詮釋層(找不到外部來源作此連結,依使用者決定保留於此);11 條是把 Monoskop wiki 頁、個人網站、書商列表與拍賣行文案剔出查證來源後查無替代頁的降級 |
+| **正式入圖** | **3781** | 自動通過 15 + 上網查證確認 3766(第 13–15 輪逐頁回查與換源後:除 9 條原典自證外皆附可讀的機構、評論或原文網址,不再有只靠聚合站名單或 wiki 頁的關係;第 21 輪起 `source_ref` 一律指向 evidence 最新查證頁) |
+| 待查證 | 276 | 隔離在佇列、不進正式圖:160 條是第 21–26 輪研究者只找到摘要式引句的新關係(多為新聞稿「提及」作品、沒有展品清單,第 22 輪已二查過 63 條、只救回 7 條);13 條是第 26 輪審核或盲測否決(頁面未標示作者、引句截斷、引句談的概念與節點不同);51 條待回原典補頁碼或找到頁面後才採用(其中 40 條已上網查兩次未果);36 條是本專案的詮釋層(找不到外部來源作此連結,依使用者決定保留於此);11 條是把 Monoskop wiki 頁、個人網站、書商列表與拍賣行文案剔出查證來源後查無替代頁的降級 |
 | 已剔除 | 31 | 查證不成立或關係類型不成立(如 1977 Pictures 展未含辛蒂·雪曼;Krauss 1977 的〈Notes on the Index〉不可能修正 1980 的《明室》;Steichen 買下少年 Shore 的照片不等於影響) |
 
-271 條待查證的明細(依影響力排序,每條註明仍待查證的原因)見 `docs/原典查核清單.md`(xlsx 版附書名、待補頁碼欄、決定欄,由 `tools/make_checklist.py` 產生,不納版控)。
+2026-12-03 重查 592 條引句後,5 條由正式入圖改回待查證,所以正式入圖由 3786 變為 3781、待查證由 271 變為 276;上表兩列括號內的細目寫於 11 月,尚未逐項改寫。
+
+276 條待查證的明細(依影響力排序,每條註明仍待查證的原因)見 `docs/原典查核清單.md`(xlsx 版附書名、待補頁碼欄、決定欄,由 `tools/make_checklist.py` 產生,不納版控)。
 查證來源網址見 `docs/verification-sources.md`。
 涵蓋範圍:第 1–7 輪建立西方攝影史與理論的主幹(發明史、分離派到新地誌、後現代理論、主要獎項、選集與 MoMA/Tate 主題展);第 8 輪起轉向東亞:日本(木村伊兵衛賞、土門拳賞、写真新世紀、MoMA 1974《New Japanese Photography》、Provoke 巡迴展)、臺灣(《臺灣攝影家》系列叢書 35 冊、國家攝影文化中心與國美館四個展覽)、中國(《Between Past and Future》、三影堂)與韓國(《Chaotic Harmony》)的首批 hub;第 9 輪回頭補西方「葉節點」:108 位只靠一條收錄/得獎邊掛在圖上的人物,各以其機構頁補上代表作與師承/流派;第 10 輪續補其餘 198 人(西方人物葉節點 299→22);第 11 輪回到東方做縱深:日本 VIVO 與「10人之眼」、Camera Mainichi/山岸章二、Provoke 同人的攝影集、WORKSHOP 寫真學校,臺灣 V-10 視覺藝術群、《人間》雜誌與報導攝影、三劍客與中國攝影學會,中國四月影會與《新攝影》,韓國林應植的生活主義寫實與新線會、具本昌與裴炳雨;第 12 輪不擴充,改做資料流程稽核:新增 `tools/audit_data.py`,122 條無網址或人工給分的關係逐條回查機構頁,只靠維基或聚合站的關係改引機構頁,查不到的降為待查證;第 13 輪把 2,395 條已附網址的核可關係逐頁重讀一遍,頁面沒寫或只支持較窄說法的 111 條降為待查證,155 條把 claim 收窄到頁面原文;第 14 輪把讀不到或偏弱(課程頁、學生彙編、個人網站)的 16 個頁面換成原文、圖書館書目或機構頁,並找到 Campany〈Safety in Numbness〉原文,把 16 條重新掛回;第 15 輪把 48 條只靠聚合站名單的關係(土門拳賞得主、越戰攝影師、《Chaotic Harmony》)逐屆、逐人改引機構頁;第 16 輪依影響力排序處理全部 375 條待查證:248 條找到頁面核可(其中 27 條更正關係類型),23 條剔除,104 條仍待查證並註明原因(查無、純屬詮釋、審核否決、與既有關係重複);第 17 輪盲測第 14–15 輪的 138 條核可、二查其餘 70 條待查證,並把 4 個孤立節點接進圖;第 18–19 輪新增 `role` 與 `year` 欄位,把「屬於」拆成七種意思;第 20 輪替 70 條只靠書的正式關係補上頁面;第 21 輪再擴充 93 個節點、355 條關係,重點是智識關係(影響、討論、延伸、對照)、只有作者邊的作品的展出紀錄,以及非洲、南亞、東南亞、中東、東歐與拉美的首批節點,同時把 Monoskop(wiki)、個人網站與書商列表剔出查證來源,並讓每條關係的 `source_ref` 指向 evidence 裡最新的查證頁;第 22 輪再擴充 130 個節點、314 條關係(港韓中台日人物、沒有智識邊的人物、只有作者邊的作品、非洲南亞東南亞中東東歐拉美第二批、邊數少的概念節點),把 udn 部落格、PZI wiki、拍賣行圖錄換成大學書目資料庫、出版社與藝術家基金會頁,稽核加上弱主機警告;第 23 輪再補 14 個節點、97 條關係,重點是概念節點的提出者與討論文本(靈光、技術影像、裝置、沉思的影像、知面、體制批判、再攝影、Szarkowski 的詞)、Robert Adams 與 Fried 等批評者論及的對象、以及 20 件作品的展出與得獎紀錄,並把拍賣行文案換成美術館頁。第 24–26 輪在外部評估收集期間回到東亞理論層:第 24 輪補日本新興寫真、私寫真、郭力昕的批判與顧錚的論述(34 個節點、69 條關係),第 25 輪用程式從報導者與 artscape 的頁面找出同時提到兩個節點的原文句(20 條),第 26 輪分派 10 位研究者並行查臺灣的評論與運動、日本戰前、戰後與 1980 年後、中國 1900–1976 與 1976 年後、韓國、香港與東南亞、經典譯本,新增 131 個節點、327 條關係(241 條核可),東亞節點由 439 增為 561(22.9%→27.4%)、東亞概念由 7 增為 15(前衛寫真、コンポラ寫真、心象攝影、鄉土文化運動、沙龍攝影、美術攝影、攝影武器論、社會主義現實主義)。
+
+---
+
+## 線上版本與更新方式(2026-12-20)
+
+| 版本 | 網址 | 說明 |
+|---|---|---|
+| GitHub Pages | https://laiting-mona.github.io/seeing-coordinates/ | 靜態網站,在瀏覽器內作答,不記錄使用紀錄 |
+| Cloudflare | https://seeing-coordinates.tingin0615.workers.dev | 同一份網站加上使用紀錄(訪客同意後才記錄)、`/api/answer` 與 `/api/health` |
+
+更新方式:
+
+- GitHub Pages:改動推上 `main` 後,`.github/workflows/publish-site.yml` 會重新建置並發布到 `gh-pages` 分支,幾分鐘後生效,不需要手動操作
+- Cloudflare:在 `api/` 執行 `npm run deploy:site`(先重建網站再部署)。需要先 `npm install`、`npx wrangler login`,並把含資料庫 id 的設定存成 `api/wrangler.local.toml`(不納版控)
+- 圖譜資料有變動時,D1 的資料副本要另外重新匯出與匯入,步驟見 `docs/deploy-cloudflare.md`
+
+## 2026-12 的改版
+
+- 引句重查:首次檢查找不到或只部分相符的 592 條,453 條在原頁面找到逐字引句、134 條的存檔頁面讀不到、5 條確認不成立並改回待查證(`data/evidence_checks.jsonl`)
+- 盲測與校準:第 8 輪盲測抽 150 條,可讀到頁面的 120 條全數成立;可信度改為同一證據狀態的關係在盲測中成立比例的單尾 95% Wilson 下限(`calibration.py`、`docs/calibration.md`)
+- 問句解析:改為以別名表與規則解析(錯字、同音字、部分名稱、中英夾雜);調校用的 1,000 題節點命中由 77% 升至 96%,規則凍結後才寫的 180 題一致率由 55% 升至 88%,其中中英夾雜為 67%
+- 來源監測:`.github/workflows/source-monitor.yml` 每月執行並以 pull request 提出差異報告(需在 repo 設定允許 Actions 開 pull request)
+- 查核成本:`tools/cost_report.py` 產生 `docs/cost-per-relation.md`
+- 網站:移除處理過程方塊等說明文字;回答開頭顯示預先撰寫的簡介(`data/node_intros.jsonl`,162 則,由 AI 起草、未逐句查證,頁面上標示「AI 簡介」),回答時仍不呼叫語言模型;側欄可收合,首頁改為置中的提問框
 
 ---
 
@@ -123,12 +149,12 @@ Seeing Coordinates: a source-traced recommender for the genealogy of photography
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt       # pydantic, networkx
 
-python graph_build.py                 # 建正式圖(3786 條)→ build/graph.json
+python graph_build.py                 # 建正式圖(3781 條)→ build/graph.json
 python build_viewer.py                # 產生 build/viewer.html,瀏覽器開即可(繪圖程式庫 vis-network 從 cdnjs 載入,需要網路;離線時頁面會說明)
-python graph_build.py --with-review   # 另外寫出 build/graph_with_review.json:連 271 條待查證一起(供檢視,非定論;不覆寫 graph.json)
+python graph_build.py --with-review   # 另外寫出 build/graph_with_review.json:連 276 條待查證一起(供檢視,非定論;不覆寫 graph.json)
 python build_viewer.py --with-review  # 由它產生 build/viewer_with_review.html,頁首標明含待查證、虛線為待查證
 python test_core.py                   # 跑 37 項回歸測試
-python test_monitor.py                # 跑來源監測的 28 項測試(不需網路)
+python test_monitor.py                # 跑來源監測的 35 項測試(不需網路)
 python tools/source_monitor.py --sample 50 --seed 7   # 來源監測:抽 50 個查證網址檢查存活與引句;不加參數為全部(需網路,同一主機每秒一次請求)
 python agent.py                       # Agent demo(replay 模式,零 LLM 成本)
 python query.py "讀完《明室》下一本讀什麼"   # 自然語言問句 → 圖查詢
@@ -141,12 +167,12 @@ python query.py --test                # 查詢層穩定性診斷報表(同一題
 ```bash
 cd api && npm install && npm run build
 node dist/src/cli.js "讀完《明室》下一本讀什麼"          # 與 python query.py 相同的回答
-npm test                                              # 單元測試(15 項)
+npm test                                              # 單元測試(41 項)
 node dist/src/eval/runQuestions.js                    # 1000 題作答 → build/eval/agent_runs_ts.jsonl(約 3 秒)
 python ../tools/python_answers.py && node dist/src/eval/parity.js ../build/eval/python_answers.jsonl   # 與 Python 版逐字比對
 ```
 
-Cloudflare 部署(試用版網站、使用紀錄、D1 資料表):建置指令與七個部署步驟見 `docs/deploy-cloudflare.md`。登入與建立資源由帳號擁有者操作。
+Cloudflare 部署(試用版網站、使用紀錄、D1 資料表):建置指令與七個部署步驟見 `docs/deploy-cloudflare.md`。登入與建立資源由帳號擁有者操作。網站的日常更新方式見上方「線上版本與更新方式」。
 
 輔助工具(需額外套件):
 

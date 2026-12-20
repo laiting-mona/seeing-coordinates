@@ -1,0 +1,324 @@
+alias,node_id,kind,note
+新地誌,new_topographics_1975,name,v1 別名表
+new topographics,new_topographics_1975,name,v1 別名表
+庶民,vernacular,topic,v1 別名表
+冷面,deadpan,name,v1 別名表
+布列松,cartier_bresson,name,v1 別名表
+cartier-bresson,cartier_bresson,name,v1 別名表
+布迪厄,bourdieu,name,v1 別名表
+伯格,berger,name,v1 別名表
+克萊因,klein,name,v1 別名表
+柯特茲,kertesz,name,v1 別名表
+阿巴斯,arbus,name,v1 別名表
+馬格南,magnum,name,v1 別名表
+泰特,tate,name,v1 別名表
+大都會,met,name,v1 別名表
+現代美術館,moma,name,v1 別名表
+伊士曼,eastman,name,v1 別名表
+阿爾勒,arles,name,v1 別名表
+觀看的方式,ways_of_seeing,name,v1 別名表
+ways of seeing,ways_of_seeing,name,v1 別名表
+論攝影,on_photography,name,v1 別名表
+on photography,on_photography,name,v1 別名表
+明室,camera_lucida,name,v1 別名表
+camera lucida,camera_lucida,name,v1 別名表
+荒木,araki,name,日本攝影家常以姓稱呼
+森山,moriyama,name,日本攝影家常以姓稱呼
+東松,tomatsu,name,日本攝影家常以姓稱呼
+中平,nakahira,name,日本攝影家常以姓稱呼
+土門,domon,name,日本攝影家常以姓稱呼
+細江,hosoe,name,日本攝影家常以姓稱呼
+深瀨,fukase,name,日本攝影家常以姓稱呼
+深瀬,fukase,name,日本攝影家常以姓稱呼
+杉本,sugimoto,name,日本攝影家常以姓稱呼
+川內,kawauchi,name,日本攝影家常以姓稱呼
+石內,ishiuchi,name,日本攝影家常以姓稱呼
+多木,taki_koji,name,日本攝影家常以姓稱呼
+植田,ueda_shoji,name,日本攝影家常以姓稱呼
+奈良原,narahara,name,日本攝影家常以姓稱呼
+篠山,shinoyama_kishin,name,日本攝影家常以姓稱呼
+畠山,hatakeyama_naoya,name,日本攝影家常以姓稱呼
+蜷川,ninagawa,name,日本攝影家常以姓稱呼
+濱谷,hamaya,name,日本攝影家常以姓稱呼
+飯澤,iizawa_kotaro,name,日本攝影家常以姓稱呼
+木村伊兵衛賞,kimura_ihei_award,name,獎項的常見寫法
+木村伊兵衛獎,kimura_ihei_award,name,獎項的常見寫法
+木村伊兵衛寫真獎,kimura_ihei_award,name,獎項的常見寫法
+木村賞,kimura_ihei_award,name,獎項的常見寫法
+土門拳獎,domon_ken_award,name,獎項的常見寫法
+人類一家,family_of_man_1955,name,展覽與圖錄同名時指展覽
+the family of man,family_of_man_1955,name,展覽與圖錄同名時指展覽
+family of man,family_of_man_1955,name,展覽與圖錄同名時指展覽
+鏡與窗,mirrors_windows_1978,name,展覽與圖錄同名時指展覽
+mirrors and windows,mirrors_windows_1978,name,展覽與圖錄同名時指展覽
+新日本攝影,new_japanese_photo_1974,name,展覽與圖錄同名時指展覽
+new japanese photography,new_japanese_photo_1974,name,展覽與圖錄同名時指展覽
+新紀實,new_documents_1967,name,展名的中文通稱
+little history of photography,short_history,name,英譯名的另一種寫法
+small history of photography,short_history,name,英譯名的另一種寫法
+seven questions on photographic aesthetics,juan_seven,name,英譯名的另一種寫法
+decisive moment,decisive_moment,name,概念與同名書並存時指概念
+決定性的瞬間,decisive_moment,name,概念與同名書並存時指概念
+provoke,provoke_journal,name,單字刊名
+莫霍利-納吉,moholy_nagy,name,譯名的另一種寫法
+莫霍利納吉,moholy_nagy,name,譯名的另一種寫法
+莫侯利納吉,moholy_nagy,name,譯名的另一種寫法
+moholy-nagy,moholy_nagy,name,譯名的另一種寫法
+機械複製時代,mech_reproduction,name,全稱
+simulacra,simulacrum,name,複數
+重攝,rephotography,topic,主題的同義說法
+重拍,rephotography,topic,主題的同義說法
+重新攝影,rephotography,topic,主題的同義說法
+殖民現代性,colonial_modernity_photo,topic,主題的同義說法
+colonial modernity,colonial_modernity_photo,topic,主題的同義說法
+偷窺,voyeurism_surveillance,topic,主題的同義說法
+監控,voyeurism_surveillance,topic,主題的同義說法
+voyeurism,voyeurism_surveillance,topic,主題的同義說法
+surveillance,voyeurism_surveillance,topic,主題的同義說法
+蒙太奇,photomontage,topic,主題的同義說法
+photomontage,photomontage,topic,主題的同義說法
+數位合成,digital_imaging,topic,主題的同義說法
+數位修圖,digital_imaging,topic,主題的同義說法
+家庭相簿,vernacular,topic,主題的同義說法
+家族相簿,vernacular,topic,主題的同義說法
+family album,vernacular,topic,主題的同義說法
+女性主義,feminist_art,topic,主題的同義說法
+女性攝影師,feminist_art,topic,主題的同義說法
+女性攝影家,feminist_art,topic,主題的同義說法
+women photographers,feminist_art,topic,主題的同義說法
+肖像,portraiture,topic,主題的同義說法
+自拍,portraiture,topic,主題的同義說法
+selfie,portraiture,topic,主題的同義說法
+街拍,street_photography,topic,主題的同義說法
+紀實,documentary,topic,主題的同義說法
+擺拍,tableau,topic,主題的同義說法
+編導式攝影,tableau,topic,主題的同義說法
+編導攝影,tableau,topic,主題的同義說法
+快照,snapshot_aesthetic,topic,主題的同義說法
+靈韻,aura,topic,主題的同義說法
+氣韻,aura,topic,主題的同義說法
+後現代,postmodernism,topic,主題的同義說法
+超現實,surrealism,topic,主題的同義說法
+超現實主義,surrealism,topic,主題的同義說法
+畫意,pictorialism,topic,主題的同義說法
+沙龍,salon_photography,topic,主題的同義說法
+私攝影,shi_shashin,topic,主題的同義說法
+粗粒子,are_bure_boke,topic,主題的同義說法
+粗劣搖晃失焦,are_bure_boke,topic,主題的同義說法
+are bure boke,are_bure_boke,topic,主題的同義說法
+類型學攝影,typology,topic,主題的同義說法
+記實,documentary,topic,常見的另一種寫法
+記實攝影,documentary,name,常見的另一種寫法
+本雅明,benjamin,name,常見的另一種譯名或簡稱
+瓦爾特·本雅明,benjamin,name,常見的另一種譯名或簡稱
+華特·班雅明,benjamin,name,常見的另一種譯名或簡稱
+班傑明,benjamin,name,常見的另一種譯名或簡稱
+巴爾特,barthes,name,常見的另一種譯名或簡稱
+羅蘭巴特,barthes,name,常見的另一種譯名或簡稱
+羅蘭·巴爾特,barthes,name,常見的另一種譯名或簡稱
+蘇珊桑塔格,sontag,name,常見的另一種譯名或簡稱
+宋塔格,sontag,name,常見的另一種譯名或簡稱
+沙考斯基,szarkowski,name,常見的另一種譯名或簡稱
+薩考夫斯基,szarkowski,name,常見的另一種譯名或簡稱
+札考斯基,szarkowski,name,常見的另一種譯名或簡稱
+薩柯夫斯基,szarkowski,name,常見的另一種譯名或簡稱
+埃文斯,evans,name,常見的另一種譯名或簡稱
+艾凡斯,evans,name,常見的另一種譯名或簡稱
+沃克·埃文斯,evans,name,常見的另一種譯名或簡稱
+古爾斯基,gursky,name,常見的另一種譯名或簡稱
+葛斯基,gursky,name,常見的另一種譯名或簡稱
+傑夫·華爾,wall_jeff,name,常見的另一種譯名或簡稱
+傑夫·沃,wall_jeff,name,常見的另一種譯名或簡稱
+肖爾,shore,name,常見的另一種譯名或簡稱
+史蒂芬·蕭爾,shore,name,常見的另一種譯名或簡稱
+斯蒂芬·肖爾,shore,name,常見的另一種譯名或簡稱
+佛瑞蘭德,friedlander,name,常見的另一種譯名或簡稱
+弗瑞蘭德,friedlander,name,常見的另一種譯名或簡稱
+弗里德蘭,friedlander,name,常見的另一種譯名或簡稱
+李·佛瑞蘭德,friedlander,name,常見的另一種譯名或簡稱
+布雷松,cartier_bresson,name,常見的另一種譯名或簡稱
+卡蒂埃-布列松,cartier_bresson,name,常見的另一種譯名或簡稱
+卡蒂爾-布列松,cartier_bresson,name,常見的另一種譯名或簡稱
+亨利·卡提耶-布列松,cartier_bresson,name,常見的另一種譯名或簡稱
+貝歇,becher,name,常見的另一種譯名或簡稱
+貝雪夫婦,becher,name,常見的另一種譯名或簡稱
+貝克夫婦,becher,name,常見的另一種譯名或簡稱
+貝徹夫婦,becher,name,常見的另一種譯名或簡稱
+弗里德,fried,name,常見的另一種譯名或簡稱
+傅瑞德,fried,name,常見的另一種譯名或簡稱
+麥可·弗雷德,fried,name,常見的另一種譯名或簡稱
+阿特傑,atget,name,常見的另一種譯名或簡稱
+阿杰,atget,name,常見的另一種譯名或簡稱
+尤金·阿傑,atget,name,常見的另一種譯名或簡稱
+阿特熱,atget,name,常見的另一種譯名或簡稱
+迪克斯特拉,dijkstra,name,常見的另一種譯名或簡稱
+戴克斯特拉,dijkstra,name,常見的另一種譯名或簡稱
+羅莎琳·克勞絲,krauss,name,常見的另一種譯名或簡稱
+克勞斯,krauss,name,常見的另一種譯名或簡稱
+阿勃絲,arbus,name,常見的另一種譯名或簡稱
+阿布絲,arbus,name,常見的另一種譯名或簡稱
+斯蒂格利茨,stieglitz,name,常見的另一種譯名或簡稱
+史蒂格立茲,stieglitz,name,常見的另一種譯名或簡稱
+史提格利茲,stieglitz,name,常見的另一種譯名或簡稱
+史帝格利茲,stieglitz,name,常見的另一種譯名或簡稱
+艾維頓,avedon,name,常見的另一種譯名或簡稱
+阿維東,avedon,name,常見的另一種譯名或簡稱
+亞維東,avedon,name,常見的另一種譯名或簡稱
+艾夫登,avedon,name,常見的另一種譯名或簡稱
+阿維登,avedon,name,常見的另一種譯名或簡稱
+韋斯頓,weston,name,常見的另一種譯名或簡稱
+魏斯頓,weston,name,常見的另一種譯名或簡稱
+愛德華·韋斯頓,weston,name,常見的另一種譯名或簡稱
+所羅門-戈多,solomon_godeau,name,常見的另一種譯名或簡稱
+曼·瑞,man_ray,name,常見的另一種譯名或簡稱
+瑟庫拉,sekula,name,常見的另一種譯名或簡稱
+西庫拉,sekula,name,常見的另一種譯名或簡稱
+艾倫·塞庫拉,sekula,name,常見的另一種譯名或簡稱
+歐文·佩恩,penn,name,常見的另一種譯名或簡稱
+厄文·潘,penn,name,常見的另一種譯名或簡稱
+歐文·潘,penn,name,常見的另一種譯名或簡稱
+弗蘭克,frank,name,常見的另一種譯名或簡稱
+羅伯·法蘭克,frank,name,常見的另一種譯名或簡稱
+羅伯特·法蘭克,frank,name,常見的另一種譯名或簡稱
+羅伯特·弗蘭克,frank,name,常見的另一種譯名或簡稱
+舍曼,sherman,name,常見的另一種譯名或簡稱
+謝爾曼,sherman,name,常見的另一種譯名或簡稱
+辛迪·舍曼,sherman,name,常見的另一種譯名或簡稱
+奧古斯特·桑德,sander,name,常見的另一種譯名或簡稱
+贊德,sander,name,常見的另一種譯名或簡稱
+溫諾格蘭,winogrand,name,常見的另一種譯名或簡稱
+維諾格蘭德,winogrand,name,常見的另一種譯名或簡稱
+溫諾葛蘭,winogrand,name,常見的另一種譯名或簡稱
+維諾格蘭,winogrand,name,常見的另一種譯名或簡稱
+斯特蘭德,strand,name,常見的另一種譯名或簡稱
+史特蘭德,strand,name,常見的另一種譯名或簡稱
+保羅·斯特蘭德,strand,name,常見的另一種譯名或簡稱
+埃格斯頓,eggleston,name,常見的另一種譯名或簡稱
+伊格斯頓,eggleston,name,常見的另一種譯名或簡稱
+艾格爾斯頓,eggleston,name,常見的另一種譯名或簡稱
+斯泰肯,steichen,name,常見的另一種譯名或簡稱
+史泰肯,steichen,name,常見的另一種譯名或簡稱
+史戴欽,steichen,name,常見的另一種譯名或簡稱
+斯泰欽,steichen,name,常見的另一種譯名或簡稱
+莫荷里-那基,moholy_nagy,name,常見的另一種譯名或簡稱
+莫霍里-納吉,moholy_nagy,name,常見的另一種譯名或簡稱
+莫荷利-納吉,moholy_nagy,name,常見的另一種譯名或簡稱
+斯特魯斯,struth,name,常見的另一種譯名或簡稱
+湯瑪斯·魯夫,ruff,name,常見的另一種譯名或簡稱
+托馬斯·魯夫,ruff,name,常見的另一種譯名或簡稱
+蒂爾曼斯,tillmans,name,常見的另一種譯名或簡稱
+提爾曼,tillmans,name,常見的另一種譯名或簡稱
+羅斯勒,rosler,name,常見的另一種譯名或簡稱
+瑪莎·羅斯勒,rosler,name,常見的另一種譯名或簡稱
+朵洛西亞·蘭格,lange,name,常見的另一種譯名或簡稱
+多蘿西亞·蘭格,lange,name,常見的另一種譯名或簡稱
+蘭芝,lange,name,常見的另一種譯名或簡稱
+高丁,goldin,name,常見的另一種譯名或簡稱
+南·高丁,goldin,name,常見的另一種譯名或簡稱
+福柯,foucault,name,常見的另一種譯名或簡稱
+米歇爾·福柯,foucault,name,常見的另一種譯名或簡稱
+克里姆普,crimp,name,常見的另一種譯名或簡稱
+柏格,berger,name,常見的另一種譯名或簡稱
+約翰伯格,berger,name,常見的另一種譯名或簡稱
+約翰·柏格,berger,name,常見的另一種譯名或簡稱
+伯杰,berger,name,常見的另一種譯名或簡稱
+伯傑,berger,name,常見的另一種譯名或簡稱
+約翰·伯格,berger,name,常見的另一種譯名或簡稱
+弗盧塞爾,flusser,name,常見的另一種譯名或簡稱
+傅拉塞,flusser,name,常見的另一種譯名或簡稱
+弗魯塞爾,flusser,name,常見的另一種譯名或簡稱
+維蘭·傅拉瑟,flusser,name,常見的另一種譯名或簡稱
+鮑德里亞,baudrillard,name,常見的另一種譯名或簡稱
+尚·布希亞,baudrillard,name,常見的另一種譯名或簡稱
+布西亞,baudrillard,name,常見的另一種譯名或簡稱
+居伊·德波,debord,name,常見的另一種譯名或簡稱
+德堡,debord,name,常見的另一種譯名或簡稱
+紀·德堡,debord,name,常見的另一種譯名或簡稱
+朗西埃,ranciere,name,常見的另一種譯名或簡稱
+洪西耶,ranciere,name,常見的另一種譯名或簡稱
+穆維,mulvey,name,常見的另一種譯名或簡稱
+穆爾維,mulvey,name,常見的另一種譯名或簡稱
+莫爾維,mulvey,name,常見的另一種譯名或簡稱
+庫德卡,koudelka,name,常見的另一種譯名或簡稱
+柯德卡,koudelka,name,常見的另一種譯名或簡稱
+布赫迪厄,bourdieu,name,常見的另一種譯名或簡稱
+布爾迪厄,bourdieu,name,常見的另一種譯名或簡稱
+約翰·塔格,tagg,name,常見的另一種譯名或簡稱
+阿祖雷,azoulay,name,常見的另一種譯名或簡稱
+阿佐雷,azoulay,name,常見的另一種譯名或簡稱
+斯特耶爾,steyerl,name,常見的另一種譯名或簡稱
+希朵·史戴爾,steyerl,name,常見的另一種譯名或簡稱
+史黛爾,steyerl,name,常見的另一種譯名或簡稱
+明室:攝影札記,camera_lucida,name,常見的另一種譯名或簡稱
+明室攝影札記,camera_lucida,name,常見的另一種譯名或簡稱
+描像器,camera_lucida,name,常見的另一種譯名或簡稱
+觀看之道,ways_of_seeing,name,常見的另一種譯名或簡稱
+看的方法,ways_of_seeing,name,常見的另一種譯名或簡稱
+觀看的方法,ways_of_seeing,name,常見的另一種譯名或簡稱
+觀看的視界,ways_of_seeing,name,常見的另一種譯名或簡稱
+旁觀他人的痛苦,regarding_pain,name,常見的另一種譯名或簡稱
+關於他人的痛苦,regarding_pain,name,常見的另一種譯名或簡稱
+機械複製時代的藝術,work_of_art,name,常見的另一種譯名或簡稱
+可技術複製時代的藝術作品,work_of_art,name,常見的另一種譯名或簡稱
+機械複製時代的藝術品,work_of_art,name,常見的另一種譯名或簡稱
+攝影家的眼睛,photographers_eye,name,常見的另一種譯名或簡稱
+光圈雜誌,aperture_mag,name,常見的另一種譯名或簡稱
+生活雜誌,life_magazine,name,常見的另一種譯名或簡稱
+《生活》雜誌,life_magazine,name,常見的另一種譯名或簡稱
+十月期刊,october,name,常見的另一種譯名或簡稱
+觀念攝影,conceptual_photography,name,常見的另一種譯名或簡稱
+記錄攝影,documentary,name,常見的另一種譯名或簡稱
+紀錄攝影,documentary,name,常見的另一種譯名或簡稱
+報道攝影,reportage_photography,name,常見的另一種譯名或簡稱
+純粹攝影,straight_photography,name,常見的另一種譯名或簡稱
+畫意派,pictorialism,name,常見的另一種譯名或簡稱
+畫意主義,pictorialism,name,常見的另一種譯名或簡稱
+繪畫主義攝影,pictorialism,name,常見的另一種譯名或簡稱
+新即物主義,new_objectivity,name,常見的另一種譯名或簡稱
+新客觀主義,new_objectivity,name,常見的另一種譯名或簡稱
+新地形誌,new_topographics_1975,name,常見的另一種譯名或簡稱
+新地形學,new_topographics_1975,name,常見的另一種譯名或簡稱
+快拍美學,snapshot_aesthetic,name,常見的另一種譯名或簡稱
+指示性,indexicality,name,常見的另一種譯名或簡稱
+指索性,indexicality,name,常見的另一種譯名或簡稱
+光暈,aura,name,常見的另一種譯名或簡稱
+展面,studium,name,常見的另一種譯名或簡稱
+擬仿物,simulacrum,name,常見的另一種譯名或簡稱
+擬象,simulacrum,name,常見的另一種譯名或簡稱
+場面調度攝影,tableau,name,常見的另一種譯名或簡稱
+無表情美學,deadpan,name,常見的另一種譯名或簡稱
+常民攝影,vernacular,name,常見的另一種譯名或簡稱
+民間攝影,vernacular,name,常見的另一種譯名或簡稱
+圖像世代,pictures_generation,name,常見的另一種譯名或簡稱
+照片世代,pictures_generation,name,常見的另一種譯名或簡稱
+時裝攝影,fashion_photography,name,常見的另一種譯名或簡稱
+人像攝影,portraiture,name,常見的另一種譯名或簡稱
+戰爭攝影,war_photography,name,常見的另一種譯名或簡稱
+人道主義攝影,humanist_photography,name,常見的另一種譯名或簡稱
+晃動模糊失焦,are_bure_boke,name,常見的另一種譯名或簡稱
+紐約現代藝術博物館,moma,name,常見的另一種譯名或簡稱
+現代藝術博物館,moma,name,常見的另一種譯名或簡稱
+泰特現代,tate,name,常見的另一種譯名或簡稱
+泰特現代美術館,tate,name,常見的另一種譯名或簡稱
+瑪格蘭,magnum,name,常見的另一種譯名或簡稱
+magnum,magnum,name,常見的另一種譯名或簡稱
+馬格蘭,magnum,name,常見的另一種譯名或簡稱
+大都會博物館,met,name,常見的另一種譯名或簡稱
+東京都攝影美術館,top_museum,name,常見的另一種譯名或簡稱
+攝影文化中心,ncpi_tw,name,常見的另一種譯名或簡稱
+哈蘇獎,hasselblad_award,name,常見的另一種譯名或簡稱
+哈蘇攝影獎,hasselblad_award,name,常見的另一種譯名或簡稱
+德意志交易所攝影獎,deutsche_borse_prize,name,常見的另一種譯名或簡稱
+德意志交易所獎,deutsche_borse_prize,name,常見的另一種譯名或簡稱
+f/64,f64,name,常見的另一種譯名或簡稱
+f64,f64,name,常見的另一種譯名或簡稱
+f/64團體,f64,name,常見的另一種譯名或簡稱
+f/64小組,f64,name,常見的另一種譯名或簡稱
+農業安全局,fsa,name,常見的另一種譯名或簡稱
+農場安全管理局,fsa,name,常見的另一種譯名或簡稱
+農業安全管理局,fsa,name,常見的另一種譯名或簡稱
+杜塞爾多夫藝術學院,dusseldorf_academy,name,常見的另一種譯名或簡稱
+人間,ren_jian_mag,name,在臺灣攝影脈絡指《人間》雜誌;同名韓國作品請用英文名 Human (Ingan)
+攝影分離,photo_secession,name,常見的另一種譯名或簡稱
+林應植,limb_eungsik,name,常見的另一種譯名或簡稱
+哈潑時尚,harpers_bazaar,name,常見的另一種譯名或簡稱

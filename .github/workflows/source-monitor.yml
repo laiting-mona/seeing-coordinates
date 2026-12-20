@@ -1,0 +1,89 @@
+# Monthly source monitor: re-checks every verification URL of the formal graph and opens a pull request with
+# the dated report and the updated snapshot, so each month is compared with the month before.
+# Last edited: 2026-12-03: first version.
+#
+# The monitor never edits data/raw_relations.jsonl. A person reads the report, and decides which relations go
+# back to review. One-time setup: Settings > Actions > General > Workflow permissions, tick
+# "Allow GitHub Actions to create and approve pull requests". Without it the branch is still pushed and the
+# report is shown in the run summary. GitHub pauses scheduled workflows after 60 days without repository
+# activity; re-enable it on the Actions page.
+name: Source monitor
+
+on:
+  schedule:
+    - cron: "17 3 1 * *"          # 03:17 UTC on the 1st of each month (11:17 in Taipei)
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: "Check a random sample of this many URLs (leave empty for all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: source-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Monitor tests (no network)
+        run: python test_monitor.py
+
+      - name: Check every cited page
+        env:
+          SAMPLE: ${{ inputs.sample }}
+        run: |
+          MONTH=$(date -u +%Y-%m)
+          echo "MONTH=$MONTH" >> "$GITHUB_ENV"
+          python tools/source_monitor.py ${SAMPLE:+--sample "$SAMPLE" --seed 7} \
+            --snapshot data/monitor/source_status.jsonl \
+            --report "docs/monitor/$MONTH.md" \
+            --changes-json build/monitor/changes.json
+          python tools/monitor_summary.py build/monitor/changes.json "docs/monitor/$MONTH.md" > build/monitor/pr_body.md
+
+      - name: Show the summary on the run page
+        run: cat build/monitor/pr_body.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the files of this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-monitor-${{ env.MONTH }}
+          path: |
+            data/monitor/source_status.jsonl
+            docs/monitor/${{ env.MONTH }}.md
+            build/monitor/changes.json
+
+      - name: Open a pull request with the report and the snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="monitor/$MONTH"
+          git switch -C "$BRANCH"
+          git add data/monitor/source_status.jsonl "docs/monitor/$MONTH.md"
+          if git diff --cached --quiet; then
+            echo "Nothing changed since the last snapshot."
+            exit 0
+          fi
+          git commit -m "Source monitor $MONTH: snapshot and report"
+          git push --force origin "$BRANCH"
+          gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BRANCH" \
+            --title "來源監測 $MONTH" --body-file build/monitor/pr_body.md \
+            || gh pr edit "$BRANCH" --body-file build/monitor/pr_body.md \
+            || echo "::warning::The branch $BRANCH was pushed, but the pull request could not be opened. See the header of this workflow file for the one-time setting."

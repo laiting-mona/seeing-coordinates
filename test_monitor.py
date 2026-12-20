@@ -1,6 +1,7 @@
 """Regression tests for tools/source_monitor.py. No internet: pages are served from a local HTTP server.
 
-Last edited: 2026-11-17: tests for percent-encoding non-ASCII URLs, elided quotes, bracket edits, gzip bodies and bot-check pages. 2026-11-16: first version.
+Last edited: 2026-12-03: differences as records (page state, quote lost, quote back, new URL) and the
+--snapshot/--report/--changes-json options. 2026-11-27: inline tags, edge punctuation, full-width and half-width forms. 2026-11-17: tests for percent-encoding non-ASCII URLs, elided quotes, bracket edits, gzip bodies and bot-check pages. 2026-11-16: first version.
 Usage: python test_monitor.py
 """
 import http.server
@@ -84,6 +85,11 @@ def test_text_matching() -> None:
           monitor.quote_state("Contributors: ... Alice Hughes, Karen Knorr, Rosalind Krauss ... Susan Sontag wrote it", contributors) != "found")
     series = monitor.page_text("<p>Other series include Mexas [1996-97], and the ongoing Organized Freedom [from 1999].</p>")
     check("方括號是引用者的補註，比對時略過", monitor.quote_state("Other series include ... the ongoing Organized Freedom [from 1999]", series) == "found")
+    inline = monitor.page_text("<p>Shore taught at <a href='#'>Bard</a> College<sup>1</sup>, where the <em>program</em>s grew; he stayed.</p>")
+    check("行內標籤不留空格，跨標籤的字仍連在一起", monitor.quote_state("where the programs grew", inline) == "found")
+    check("引句省略句尾標點或自行補上句點仍判為 found", monitor.quote_state("Shore taught at Bard College1, where the programs grew.", inline) == "found")
+    wide = monitor.page_text("<p>1957年評論家福島辰夫（1928―　）企画による第1回「10人の眼」展に出品する。</p>")
+    check("全形與半形符號視為相同(頁面全形、引句半形)", monitor.quote_state("福島辰夫(1928― )企画による第1回「10人の眼」展", wide) == "found")
     import gzip
     check("gzip 內容先解壓再讀", monitor.decompress(gzip.compress("相片".encode()), "gzip").decode() == "相片")
     challenge = {"http": 200, "body": "<p>Please confirm you are a real human.</p>", "final_url": "u", "error": None}
@@ -123,6 +129,37 @@ def test_snapshot_diff(base: str) -> None:
     check("快照合併保留本次未檢查的網址", [r["url"] for r in merged] == ["u1", "u2"])
 
 
+def test_change_records() -> None:
+    old = {"u1": {"url": "u1", "state": "ok", "text_sha256": "a", "quotes": [{"relation": "r1", "state": "found"}, {"relation": "r2", "state": "missing"}]},
+           "u2": {"url": "u2", "state": "ok", "text_sha256": "b", "quotes": []}}
+    new = [{"url": "u1", "state": "ok", "text_sha256": "a", "checked_at": "t", "error": None, "quotes": [{"relation": "r1", "state": "partial"}, {"relation": "r2", "state": "found"}]},
+           {"url": "u2", "state": "gone", "text_sha256": None, "checked_at": "t", "error": "HTTP 404", "quotes": []},
+           {"url": "u3", "state": "ok", "text_sha256": "c", "checked_at": "t", "error": None, "quotes": []}]
+    kinds = [(c["type"], c["url"]) for c in monitor.change_rows(old, new)]
+    check("差異紀錄分成引句消失、引句恢復、頁面狀態改變、新增網址",
+          kinds == [("quote_lost", "u1"), ("quote_back", "u1"), ("page_state", "u2"), ("new_url", "u3")])
+    check("首次執行沒有差異紀錄", monitor.change_rows({}, new) == [])
+    payload = monitor.changes_payload(old, new, 3)
+    check("差異 JSON 帶有各類型數量與需要人工確認的項數",
+          payload["change_counts"] == {"new_url": 1, "page_state": 1, "quote_back": 1, "quote_lost": 1} and payload["attention"] == 1 and not payload["first_run"])
+
+
+def test_output_options() -> None:
+    """--snapshot, --report and --changes-json: a run that selects no URL still writes the three files where asked."""
+    folder = monitor.ROOT / "build/monitor/test_options"
+    paths = {name: folder / name for name in ("snapshot.jsonl", "report.md", "changes.json")}
+    for path in paths.values():
+        path.unlink(missing_ok=True)
+    argv, sys.argv = sys.argv, ["source_monitor.py", "--host", "no-such-host.invalid", "--snapshot", str(paths["snapshot.jsonl"].relative_to(monitor.ROOT)),
+                                "--report", str(paths["report.md"].relative_to(monitor.ROOT)), "--changes-json", str(paths["changes.json"].relative_to(monitor.ROOT))]
+    try:
+        monitor.main()
+    finally:
+        sys.argv = argv
+    check("輸出路徑可由參數指定(快照、報告、差異 JSON)", all(path.exists() for path in paths.values())
+          and "首次執行" in paths["report.md"].read_text(encoding="utf-8") and '"first_run": true' in paths["changes.json"].read_text(encoding="utf-8"))
+
+
 def test_selection_and_real_data() -> None:
     urls = [f"https://h{i % 3}.org/{i}" for i in range(30)]
     check("抽樣可重現", monitor.select_urls(urls, None, 5, 7) == monitor.select_urls(urls, None, 5, 7))
@@ -138,6 +175,8 @@ def main() -> None:
         test_text_matching()
         test_page_states(base)
         test_snapshot_diff(base)
+        test_change_records()
+        test_output_options()
         test_selection_and_real_data()
     finally:
         server.shutdown()
