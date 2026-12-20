@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>觀看的坐標</title>
+<!-- Trial site of 觀看的坐標 (deployed on Cloudflare by api/). Answers are computed live in the browser by the same
+     TypeScript query engine used for the 1,000-question evaluation (engine.js) over the verified graph snapshot
+     (graph.json). Usage logging (log.js) runs only after the visitor agrees.
+     Last edited: 2026-12-20: the sidebar folds away with the list button; the home button and the brand lead to a cover
+     with the question box in the middle. Same day: each answer opens with introductions written ahead of time (intros.js) and ends with
+     further reading that shows source names. Same day: plainer page: the processing trace, the ask-five-times button, the note under the input
+     and the header badge are removed. 2026-11-27: v2 question parser (typos, partial names, mixed English). With config.js assist on (off by default) a question the
+     rules cannot place is sent to the Worker's /api/parse, where a language model may pick nodes and a question type
+     from a candidate list; the answer is still built from the graph in this page.
+     2026-11-18: first deployable version, from the 11/18 demo artifact plus config.js and log.js. -->
+<style>
+/* Layout: chat app with a question sidebar. */
+:root{
+  --bg:#EEEDEB; --panel:#E4E2DE; --side:#E6E4E0; --ink:#121212; --ink2:#4A4845; --ink3:#7A7772;
+  --line:#CFCCC6; --card:#F7F6F4; --accent:#FDE870; --accent-ink:#121212; --user:#121212; --user-ink:#F2F1EE;
+  --chip:#E9E7E3; --ok:#2F6B3F; --warn:#9A5B00; --link:#1F3A93;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E0E0E; --panel:#151515; --side:#121212; --ink:#EEEDEB; --ink2:#BDBAB4; --ink3:#8A8781;
+  --line:#2A2A2A; --card:#181818; --accent:#FDE870; --accent-ink:#121212; --user:#EEEDEB; --user-ink:#121212;
+  --chip:#222; --ok:#7FC48E; --warn:#E3B062; --link:#9DB4FF; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0E0E0E; --panel:#151515; --side:#121212; --ink:#EEEDEB; --ink2:#BDBAB4; --ink3:#8A8781;
+  --line:#2A2A2A; --card:#181818; --accent:#FDE870; --accent-ink:#121212; --user:#EEEDEB; --user-ink:#121212;
+  --chip:#222; --ok:#7FC48E; --warn:#E3B062; --link:#9DB4FF; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Arial,"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.6}
+a{color:var(--link)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.app{display:grid;grid-template-columns:280px 1fr;height:100%}
+/* sidebar */
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 18px 10px}
+.mark{width:30px;height:30px;position:relative;flex:none}
+.mark i{position:absolute;background:var(--accent)}
+.mark i:nth-child(1){left:0;top:0;width:30px;height:9px}
+.mark i:nth-child(2){left:0;top:0;width:9px;height:30px}
+.mark i:nth-child(3){right:0;bottom:0;width:9px;height:9px;background:var(--ink)}
+.brand b{font-size:18px;letter-spacing:.02em;font-weight:900}
+.brand small{display:block;color:var(--ink3);font-size:11px;letter-spacing:.08em}
+.newchat{margin:8px 14px 6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:flex;gap:8px;align-items:center}
+.newchat:hover{background:var(--chip)}
+.search{margin:4px 14px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;width:calc(100% - 28px)}
+.sec{padding:10px 18px 4px;font-size:11px;letter-spacing:.12em;color:var(--ink3);text-transform:uppercase}
+.list{overflow:auto;flex:1;padding-bottom:12px}
+.proj{margin:2px 10px;border-radius:10px}
+.proj>button{width:100%;display:flex;gap:8px;align-items:center;padding:8px 10px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;border-radius:10px;text-align:left}
+.proj>button:hover{background:var(--chip)}
+.proj .dot{width:9px;height:9px;background:var(--accent);flex:none;outline:1px solid var(--ink3)}
+.proj.limit .dot{background:transparent}
+.proj .kids{display:none;padding-left:16px}
+.proj.open .kids{display:block}
+.chat-item{display:block;width:100%;text-align:left;padding:7px 10px;margin:1px 0;border:0;border-radius:8px;background:none;color:var(--ink2);font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item:hover{background:var(--chip);color:var(--ink)}
+.chat-item.active{background:var(--ink);color:var(--bg)}
+.side-foot{border-top:1px solid var(--line);padding:12px 18px;font-size:12px;color:var(--ink3)}
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--bg)}
+.tabs{display:flex;gap:4px;background:var(--chip);padding:4px;border-radius:12px;flex:none}
+.tab{border:0;background:none;color:var(--ink2);font:inherit;font-weight:700;padding:6px 14px;border-radius:9px;cursor:pointer}
+.tab.on{background:var(--ink);color:var(--bg)}
+.title{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.icon-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);height:36px;border-radius:10px;cursor:pointer;padding:0 12px;font:inherit;font-size:13px;font-weight:700;flex:none}
+.view{flex:1;min-height:0;display:none}
+.view.on{display:flex}
+#chatView{flex-direction:column}
+.thread{flex:1;overflow:auto;padding:28px 0 12px}
+.wrap{max-width:860px;margin:0 auto;padding:0 28px}
+.msg{margin:0 0 26px}
+.msg.user{display:flex;justify-content:flex-end}
+.bubble{background:var(--user);color:var(--user-ink);padding:12px 16px;border-radius:16px 16px 4px 16px;max-width:78%;overflow-wrap:anywhere}
+.bot .who{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:8px}
+.bot .who .mark{transform:scale(.6);transform-origin:left center;margin-right:-10px}
+.head{font-size:16px;font-weight:700;margin:0 0 10px}
+.rel{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:11px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 8px}
+.rel>div{min-width:0}
+.rel .dir{font-weight:900;color:var(--ink3);text-align:center;padding-top:1px}
+.rel .claim{font-weight:600;overflow-wrap:anywhere}
+.rel .reason{color:var(--ink2);font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.conf{display:inline-flex;align-items:center;gap:6px}
+.bar{width:44px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.chip.in{color:var(--ok)} .chip.rv{color:var(--warn)}
+.chip a{color:inherit}
+.prov{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:12px 16px;margin:0 0 8px}
+.prov dt{font-size:12px;color:var(--ink3);margin-top:6px}
+.prov dd{margin:0;overflow-wrap:anywhere}
+.plain{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.urls{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px dashed var(--line)}
+.urls b{font-size:12px;letter-spacing:.08em;color:var(--ink3)}
+/* introductions written ahead of time */
+.intro{margin:0 0 12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+.intro.after{margin:12px 0 0}
+.intro b{font-size:12px;letter-spacing:.08em;color:var(--ink3)}
+.intro p{margin:6px 0 0;font-size:14px;line-height:1.7}
+.intro strong{margin-right:8px}
+.urls ol{margin:6px 0 0;padding-left:20px;font-size:13px;word-break:break-all}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12px;color:var(--ink3);margin-top:10px;font-variant-numeric:tabular-nums}
+.composer{padding:10px 0 22px;background:linear-gradient(transparent,var(--bg) 30%)}
+.box{display:flex;gap:10px;align-items:flex-end;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 10px 10px 16px}
+.box textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;color:var(--ink);font:inherit;max-height:160px;min-height:24px}
+.send{border:0;background:var(--ink);color:var(--bg);width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer;flex:none}
+.send:disabled{opacity:.35;cursor:wait}
+/* cover: greeting, question box and suggestions in the middle of the page */
+#chatView.home{justify-content:center;padding-bottom:9vh}
+#chatView.home .thread{flex:none;overflow:visible;padding:0 0 22px}
+#chatView.home .composer{padding:0 0 16px;background:none}
+#chatView.home .wrap{max-width:720px}
+.hero{text-align:center}
+.hero .mark{width:44px;height:44px;margin:0 auto 20px}
+.hero .mark i:nth-child(1){width:44px;height:13px}.hero .mark i:nth-child(2){width:13px;height:44px}.hero .mark i:nth-child(3){width:13px;height:13px}
+.hero h1{font-size:32px;line-height:1.2;margin:0;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
+.hero p{margin:10px 0 0;color:var(--warn);font-size:13px}
+.home-sugs{display:none}
+#chatView.home .home-sugs{display:block}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip:disabled{opacity:.5;cursor:wait}
+/* sidebar folded away */
+.app.side-off{grid-template-columns:1fr}
+.app.side-off .side{display:none}
+.icon-btn.sq{width:36px;padding:0;display:grid;place-items:center}
+.brand{cursor:pointer}
+#mapView iframe{border:0;width:100%;height:100%;background:#000}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}.side{display:none}#sideToggle{display:none}
+  .wrap{padding:0 16px}.top{padding:10px 16px;gap:10px}.hero h1{font-size:26px}
+}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand" id="brand" title="回到首頁"><div class="mark"><i></i><i></i><i></i></div><div><b>觀看的坐標</b><small>SEEING COORDINATES</small></div></div>
+    <button class="newchat" id="newChat">＋ 新對話</button>
+    <input class="search" id="search" placeholder="搜尋評估題庫" aria-label="搜尋評估題庫">
+    <div class="list" id="list"></div>
+    <div class="side-foot">賴亭穎 · 攝影論述譜系推薦 Agent</div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <button class="icon-btn sq" id="sideToggle" title="收合或展開側欄" aria-label="收合或展開側欄"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
+      <button class="icon-btn" id="home" title="回到首頁">首頁</button>
+      <div class="tabs"><button class="tab on" data-v="chatView">對話</button><button class="tab" data-v="mapView">知識地圖</button></div>
+      <div class="title" id="title"></div>
+      <button class="icon-btn" id="theme" title="切換黑底／白底">黑／白</button>
+    </div>
+    <section class="view on" id="chatView">
+      <div class="thread" id="thread"></div>
+      <div class="composer"><div class="wrap">
+        <div class="box"><textarea id="q" rows="1" placeholder="問一個攝影理論或攝影史的問題，例如：讀完《明室》下一本讀什麼？" aria-label="輸入問題"></textarea><button class="send" id="send" title="送出" disabled>↑</button></div>
+      </div></div>
+      <div class="home-sugs"><div class="wrap"><div class="chips" id="chips"></div></div></div>
+    </section>
+    <section class="view" id="mapView"><iframe id="mapFrame" title="知識地圖" data-src="map.html"></iframe></section>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script src="log.js"></script>
+<script src="data.js"></script>
+<script src="intros.js"></script>
+<script src="engine.js"></script>
+<script>
+// Page logic for the live demo. One function, one job.
+const BY_ID = Object.fromEntries(QS.map(r => [r[0], r]));
+const BY_TEXT = Object.fromEntries(QS.map(r => [r[1], r[0]]));
+const TIER = {primary: '原典', institution: '機構', critic: '評論', other: '其他', popular: '大眾'};
+// Evidence state of a relation (calibration.py): chip colour and the sentence shown on hover.
+const EVIDENCE_CLASS = {'引句已核對': 'in', '引句大致相符': 'in', '來源頁待重讀': 'rv', '依書本身': 'rv', '未校準': 'rv'};
+const EVIDENCE_HELP = {'引句已核對': '存檔的引句在來源頁逐字找到', '引句大致相符': '引句大部分在來源頁上，經刪節或輕微改寫',
+                       '來源頁待重讀': '最近一次檢查讀不到來源頁，可信度依已讀關係的盲測結果推估', '依書本身': '以書本身為依據，沒有可查的網址'};
+const CONF_HELP = '同一證據狀態的關係在盲測中成立的比例，取 95% 信賴下限';
+const INTENT_ZH = {recommend: '推薦下一本', provenance: '查核出處', lineage: '概念脈絡', relation: '兩者關係',
+                   authority: '來源權威', path: '閱讀路線', default: '列出相關關係'};
+const PROJECTS = [
+  {name: '攝影史課程備課', ids: ['Q0221', 'Q0661', 'Q0441']},
+  {name: '研究所文獻回溯', ids: ['Q0111', 'Q0486', 'Q0881']},
+  {name: '書店選書顧問', ids: ['Q0331', 'Q0771', 'Q0292']},
+  {name: '已知限制（如實呈現）', ids: ['Q0001', 'Q0063'], limit: true},
+];
+const RECENT = ['Q0991', 'Q0551', 'Q0389', 'Q0583', 'Q0098'];
+const SUGGEST = [
+  {tag: '推薦下一本', q: '《觀看的方式》看完了，接下來讀什麼比較順？'},
+  {tag: '查核出處', q: '伯格和班雅明的關係出處在哪？'},
+  {tag: '概念脈絡', q: '刺點這個概念後來怎麼發展？'},
+  {tag: '東亞 · 兩者關係', q: '多木浩二和 Provoke 有什麼關係？'},
+];
+let current = [];
+let stats = null, loadFailed = false;
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
+function shortTitle(q) { return q.replace(/^我[^,，]{0,12}[,，]/, '').slice(0, 26); }
+function fmt(n) { return n.toLocaleString('en-US'); }
+
+async function fingerprint(text) {
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return '無法計算'; }
+}
+
+function srcLink(id) {
+  const s = SRC[id]; if (!s) return esc(id);
+  const label = esc(s[0] + (s[2] ? '（' + s[2] + '）' : ''));
+  return s[4] && /^https?:/.test(s[4]) ? `<a href="${esc(s[4])}" target="_blank" rel="noopener">${label}</a>` : label;
+}
+
+function renderRelation(line) {
+  const m = line.match(/^\s*(→|←|源頭[:：]|後續[:：])?\s*(.*?)\(可信度 ([\d.]+)、(?:([^、()]+)、)?(\w+)層、出處 ([A-Za-z0-9_]+)、([^)]+)\)\s*$/);
+  if (!m) return null;
+  const [, dir, claim, conf, state, tier, sid, status] = m;
+  const ev = state ? `<span class="chip ${EVIDENCE_CLASS[state] || 'rv'}" title="${esc(EVIDENCE_HELP[state] || '')}">${esc(state)}</span>` : '';
+  const d = (dir || '•').replace(/[:：]/, '');
+  const st = /入圖/.test(status) ? 'in' : 'rv';
+  return `<div class="rel"><div class="dir">${esc(d.length > 1 ? d[0] : d)}</div><div><div class="claim">${esc(claim)}</div>
+    <div class="chips"><span class="chip conf" title="${CONF_HELP}">可信度 ${conf}<span class="bar"><i style="width:${Math.round(conf * 100)}%"></i></span></span>${ev}
+    <span class="chip">來源層級：${esc(TIER[tier] || tier)}</span><span class="chip">出處：${srcLink(sid)}</span><span class="chip ${st}">${esc(status)}</span></div></div></div>`;
+}
+
+function renderRecommendation(line) {
+  const m = line.match(/^•\s*(.+?) - (.*)（出處:([^）]*)）\s*$/);
+  if (!m) return null;
+  const [, target, reason, sid] = m;
+  return `<div class="rel"><div class="dir">→</div><div><div class="claim">${esc(target)}</div>
+    <div class="reason">${esc(reason)}</div><div class="chips"><span class="chip">出處：${srcLink(sid)}</span></div></div></div>`;
+}
+
+function renderAnswer(text) {
+  const lines = text.split('\n'); let html = `<p class="head">${esc(lines[0])}</p>`; let prov = [];
+  const flush = () => { if (prov.length) { html += '<dl class="prov">' + prov.join('') + '</dl>'; prov = []; } };
+  for (const raw of lines.slice(1)) {
+    const line = raw.trim(); if (!line) continue;
+    const pm = line.match(/^(主張|證據|出處|引句檢查|狀態|來源層|可信度)[:：](.*)$/);
+    if (pm) {
+      let v = esc(pm[2]).replace(/(https?:\/\/[^\s｜]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+      if (pm[1] === '出處') v = v.replace(/^([A-Za-z0-9_]+)/, (_, id) => srcLink(id));
+      prov.push(`<dt>${pm[1]}</dt><dd>${v}</dd>`); continue;
+    }
+    flush();
+    html += renderRelation(line) || renderRecommendation(line) || `<p class="plain">${esc(line)}</p>`;
+  }
+  flush(); return html;
+}
+
+
+/* Introductions (intros.js): first the nodes the question named, then other nodes that appear in the answer. */
+const INTRO = window.INTRO || {}, INTRO_LABEL = window.INTRO_LABEL || {};
+const INTRO_NAME = Object.fromEntries(Object.entries(INTRO_LABEL).map(([label, id]) => [id, label]));
+const NODE_KEYS = new Set(['from', 'to', 'target', 'seed', 'seeds', 'node', 'concept']);
+
+function introIds(value, key, found) {
+  if (Array.isArray(value)) value.forEach(v => introIds(v, key, found));
+  else if (value && typeof value === 'object') Object.entries(value).forEach(([k, v]) => introIds(v, k, found));
+  else if (typeof value === 'string' && NODE_KEYS.has(key)) { const id = INTRO[value] ? value : INTRO_LABEL[value]; if (id) found.add(id); }
+  return found;
+}
+
+function introBlock(title, ids, extra) {
+  if (!ids.length) return '';
+  return `<div class="intro${extra}"><b>${title}</b>${ids.map(id => `<p><strong>${esc(INTRO_NAME[id])}</strong>${esc(INTRO[id])}</p>`).join('')}</div>`;
+}
+
+/* Further reading: the source name when the address is a listed source, otherwise the host and path. */
+const URL_NAME = Object.fromEntries(Object.values(window.SRC || {}).filter(s => /^https?:/.test(s[4])).map(s => [s[4], s[0]]));
+
+function linkText(u) {
+  if (URL_NAME[u]) return URL_NAME[u];
+  try { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname.length > 1 ? x.pathname : ''); } catch (e) { return u; }
+}
+
+function botMessage(c, i) {
+  const r = c.r;
+  const asked = (r.labels || []).map(l => l.id).filter(id => INTRO[id]).slice(0, 2);
+  const others = [...introIds(r.result, '', new Set())].filter(id => !asked.includes(id)).slice(0, 4);
+  const urls = r.urls.length ? `<div class="urls"><b>延伸閱讀</b><ol>${r.urls.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(linkText(u))}</a></li>`).join('')}</ol></div>` : '';
+  const qid = BY_TEXT[c.q] ? `<span>評估題號 ${BY_TEXT[c.q]}</span>` : '';
+  return `<div class="msg bot"><div class="who"><div class="mark"><i></i><i></i><i></i></div>觀看的坐標</div>
+    ${introBlock('AI 簡介', asked, '')}${renderAnswer(r.text)}${introBlock('AI 名詞簡介', others, ' after')}${urls}
+    <div class="foot">${qid}<span>問題類型：${esc(INTENT_ZH[r.intent] || r.intent)}</span></div></div>`;
+}
+
+function userMessage(q) { return `<div class="msg user"><div class="bubble">${esc(q)}</div></div>`; }
+
+function renderThread() {
+  const t = document.getElementById('thread');
+  document.getElementById('chatView').classList.toggle('home', !current.length);
+  if (!current.length) { renderHome(t); return; }
+  t.innerHTML = '<div class="wrap">' + current.map((c, i) => userMessage(c.q) + botMessage(c, i)).join('') + '</div>';
+  t.scrollTop = t.scrollHeight;
+}
+
+/* The cover: a greeting above the question box, suggested questions under it. */
+function renderHome(thread) {
+  thread.innerHTML = `<div class="wrap hero"><div class="mark"><i></i><i></i><i></i></div><h1>今天想讀哪一段攝影論述？</h1>${loadFailed ? '<p>知識圖譜載入失敗，請重新整理頁面</p>' : ''}</div>`;
+  const chips = document.getElementById('chips');
+  chips.innerHTML = SUGGEST.map((s, i) => `<button class="chip" data-i="${i}"${stats ? '' : ' disabled'}>${esc(s.q)}</button>`).join('');
+  chips.querySelectorAll('.chip').forEach(b => b.onclick = () => startChat(SUGGEST[Number(b.dataset.i)].q));
+}
+
+function goHome() {
+  current = [];
+  document.getElementById('title').textContent = '';
+  document.querySelectorAll('.chat-item').forEach(b => b.classList.remove('active'));
+  showView('chatView'); renderThread();
+  document.getElementById('q').focus();
+}
+
+function initSidebar() {
+  let off = false; try { off = localStorage.getItem('sc-side') === 'off'; } catch (e) {}
+  document.querySelector('.app').classList.toggle('side-off', off);
+}
+
+function toggleSidebar() {
+  const off = document.querySelector('.app').classList.toggle('side-off');
+  try { localStorage.setItem('sc-side', off ? 'off' : 'on'); } catch (e) {}
+}
+
+/* Ask the Worker for a parse only when the rules could not place the question and the site turns assistance on. */
+async function assistedAnswer(q, r) {
+  if (!(window.SC_CONFIG || {}).assist || !r.parse.unplaced) return r;
+  try {
+    const res = await fetch('/api/parse?q=' + encodeURIComponent(q.slice(0, 500)));
+    if (!res.ok) return r;
+    const remote = await res.json();
+    return remote.method === 'assist' ? SC.answerFrom(q, remote) : r;
+  } catch (e) { return r; }
+}
+
+async function answerOf(q) {
+  const r = await assistedAnswer(q, SC.answer(q));
+  return {q, r, sha: await fingerprint(r.text)};
+}
+
+async function ask(q) {
+  if (!q.trim() || !stats) return;
+  const c = await answerOf(q.trim());
+  current.push(c);
+  const qid = BY_TEXT[c.q] || '';
+  logEvent('ask', {question: c.q.slice(0, 500), qid, intent: c.r.intent, sha: /^[a-f0-9]{1,16}$/.test(c.sha) ? c.sha : '', exact: qid ? 1 : 0});
+  document.getElementById('title').textContent = shortTitle(current[0].q);
+  renderThread();
+}
+
+async function startChat(q, id) {
+  if (!stats) return;
+  current = [];
+  document.querySelectorAll('.chat-item').forEach(b => b.classList.toggle('active', !!id && b.dataset.id === id));
+  if (id) logEvent('open', {qid: id});
+  showView('chatView'); await ask(q);
+}
+
+function sidebar(filter) {
+  const f = (filter || '').trim();
+  const match = id => !f || BY_ID[id][1].includes(f);
+  const item = (id, extra) => `<button class="chat-item" data-id="${id}"${extra || ''}>${esc(shortTitle(BY_ID[id][1]))}</button>`;
+  let html = '<div class="sec">Projects</div>';
+  PROJECTS.forEach((p, i) => { const kids = p.ids.filter(match); if (f && !kids.length) return;
+    html += `<div class="proj ${p.limit ? 'limit ' : ''}${i === 0 || f ? 'open' : ''}"><button><span class="dot"></span>${esc(p.name)}</button><div class="kids">${kids.map(id => item(id)).join('')}</div></div>`; });
+  if (f) {
+    const hits = QS.filter(r => r[1].includes(f)).slice(0, 30).map(r => r[0]);
+    html += `<div class="sec">題庫中符合的問句（${hits.length}）</div>` + hits.map(id => item(id, ' style="margin:1px 10px;width:calc(100% - 20px)"')).join('');
+  } else {
+    html += '<div class="sec">最近的對話</div>' + RECENT.map(id => item(id, ' style="margin:1px 10px;width:calc(100% - 20px)"')).join('');
+  }
+  const list = document.getElementById('list'); list.innerHTML = html;
+  list.querySelectorAll('.proj>button').forEach(b => b.onclick = () => b.parentElement.classList.toggle('open'));
+  list.querySelectorAll('.chat-item').forEach(b => b.onclick = () => startChat(BY_ID[b.dataset.id][1], b.dataset.id));
+}
+
+function showView(v) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === v));
+  if (v === 'mapView') { const f = document.getElementById('mapFrame'); if (!f.src) f.src = f.dataset.src; logEvent('map', {}); }
+}
+
+function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('sc-theme', t); } catch (e) {} }
+function initTheme() { let t = null; try { t = localStorage.getItem('sc-theme'); } catch (e) {} if (t) document.documentElement.setAttribute('data-theme', t); }
+
+function logEvent(type, data) { if (window.SCLOG) SCLOG.log(type, data); }
+
+async function loadGraph() {
+  try {
+    const graph = await (await fetch('graph.json')).json();
+    SC.boot(graph);
+    stats = {nodes: graph.nodes.length, links: graph.links.length};
+    document.getElementById('send').disabled = false;
+    if (!current.length) renderThread();
+  } catch (e) {
+    loadFailed = true;
+    if (!current.length) renderThread();
+  }
+}
+
+function bindControls() {
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => showView(t.dataset.v));
+  document.getElementById('theme').onclick = () => { const dark = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().startsWith('#0'); applyTheme(dark ? 'light' : 'dark'); };
+  ['newChat', 'home', 'brand'].forEach(id => { document.getElementById(id).onclick = goHome; });
+  document.getElementById('sideToggle').onclick = toggleSidebar;
+  document.getElementById('search').oninput = e => sidebar(e.target.value);
+  const qEl = document.getElementById('q');
+  const submit = () => { const v = qEl.value; qEl.value = ''; ask(v); };
+  document.getElementById('send').onclick = submit;
+  qEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } });
+}
+
+initTheme(); initSidebar(); sidebar(); renderThread(); bindControls(); loadGraph();
+</script>
+
+</body>
+</html>
